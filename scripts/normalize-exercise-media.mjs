@@ -63,6 +63,9 @@ const FRAME_VARIANT = { suffix: "-frame", width: 1200, height: 675, margin: 0.04
 /** Colonne de gouttière : moyenne du canal le plus sombre au-dessus de ce seuil. */
 const GUTTER_MIN_LIGHTNESS = 245;
 const GUTTER_MIN_WIDTH = 4;
+/** Un pixel plus sombre que ce seuil est du dessin ; une gouttière en tolère quelques-uns (bruit). */
+const GUTTER_DRAWING_BELOW = 200;
+const GUTTER_MAX_DRAWN = 3;
 
 /**
  * Le fond est reconnu par propagation depuis les bords de l'image :
@@ -406,13 +409,18 @@ async function listSources() {
 
 /** Limites [x0, x1] des panneaux d'une planche, séparés par des colonnes blanches. */
 function detectPanels(data, width, height, channels) {
+  /* Gouttière : colonne claire en moyenne ET sans trait de dessin (une main
+     ou une poignée qui dépasse seule n'en fait pas une gouttière). */
   const isGutterColumn = (x) => {
     let sum = 0;
+    let drawn = 0;
     for (let y = 0; y < height; y++) {
       const i = (y * width + x) * channels;
-      sum += Math.min(data[i], data[i + 1], data[i + 2]);
+      const value = Math.min(data[i], data[i + 1], data[i + 2]);
+      sum += value;
+      if (value < GUTTER_DRAWING_BELOW) drawn++;
     }
-    return sum / height >= GUTTER_MIN_LIGHTNESS;
+    return sum / height >= GUTTER_MIN_LIGHTNESS && drawn <= GUTTER_MAX_DRAWN;
   };
   const panels = [];
   let start = null;
@@ -475,11 +483,14 @@ async function renderFrames(source, outZoneDir, produced) {
     }),
     { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity },
   );
-  const minPanelWidth = Math.min(...panels.map((p) => p.width));
+  /* Un panneau plus étroit que le cadre (pose bras fermés à côté d'une pose
+     bras ouverts) est complété à droite en transparent, au lieu de rogner
+     les autres poses à sa largeur. */
+  const maxPanelWidth = Math.max(...panels.map((p) => p.width));
   const bbox = {
     x0: union.x0,
     y0: union.y0,
-    x1: Math.min(union.x1, minPanelWidth - 1),
+    x1: Math.min(union.x1, maxPanelWidth - 1),
     y1: union.y1,
   };
   bbox.width = bbox.x1 - bbox.x0 + 1;
@@ -488,8 +499,14 @@ async function renderFrames(source, outZoneDir, produced) {
   const files = [];
   for (let i = 0; i < panels.length; i++) {
     const p = panels[i];
-    const rgba = keyOutBackground(p.raw, p.width, height, channels, p.analysis.background);
-    const rendered = await renderVariant(rgba, p.width, height, bbox, FRAME_VARIANT);
+    let rgba = keyOutBackground(p.raw, p.width, height, channels, p.analysis.background);
+    if (p.width < maxPanelWidth) {
+      rgba = await sharp(rgba, { raw: { width: p.width, height, channels: 4 } })
+        .extend({ right: maxPanelWidth - p.width, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+        .raw()
+        .toBuffer();
+    }
+    const rendered = await renderVariant(rgba, maxPanelWidth, height, bbox, FRAME_VARIANT);
     const hash = createHash("sha1").update(rendered.buffer).digest("hex").slice(0, HASH_LENGTH);
     const fileName = `${source.id}${FRAME_VARIANT.suffix}${i + 1}.${hash}.webp`;
     await writeFile(path.join(outZoneDir, fileName), rendered.buffer);

@@ -15,6 +15,11 @@ import type { WorkoutSession } from "../models";
 export const HORS_FITNESS_PARK_TEMPLATE_ID = "libre-hors-fitness-park";
 export const OUTSIDE_GYM_LABEL = "Hors Fitness Park";
 
+/** Le modèle « Muscu hors Fitness Park » (vide) ou une séance hors Fitness Park préparée (`libre-hors-fitness-park-…`). */
+export function isHorsFitnessParkTemplate(templateId: string): boolean {
+  return templateId === HORS_FITNESS_PARK_TEMPLATE_ID || templateId.startsWith(`${HORS_FITNESS_PARK_TEMPLATE_ID}-`);
+}
+
 export function isOutsideGym(workout: Pick<WorkoutSession, "kind">): boolean {
   return workout.kind === "outside_gym";
 }

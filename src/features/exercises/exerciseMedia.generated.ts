@@ -54,9 +54,9 @@ export const exerciseMedia = {
     thumbnail: "media/exercises/core/crunch-poulie-thumb.3a3656e4.webp",
     photo: "media/exercises/core/crunch-poulie.5e16208a.webp",
     frames: [
-      "media/exercises/core/crunch-poulie-frame1.e69627cd.webp",
-      "media/exercises/core/crunch-poulie-frame2.40781f7b.webp",
-      "media/exercises/core/crunch-poulie-frame3.81ff2b60.webp",
+      "media/exercises/core/crunch-poulie-frame1.8687d8eb.webp",
+      "media/exercises/core/crunch-poulie-frame2.4f04a421.webp",
+      "media/exercises/core/crunch-poulie-frame3.8681592e.webp",
     ],
   },
   "curl-biceps-poulie": {
@@ -77,6 +77,15 @@ export const exerciseMedia = {
       "media/exercises/bras/curl-halteres-frame3.f258fd34.webp",
     ],
   },
+  "curl-incline-halteres": {
+    thumbnail: "media/exercises/bras/curl-incline-halteres-thumb.9a9ef2cf.webp",
+    photo: "media/exercises/bras/curl-incline-halteres.95ada0ec.webp",
+    frames: [
+      "media/exercises/bras/curl-incline-halteres-frame1.21495b61.webp",
+      "media/exercises/bras/curl-incline-halteres-frame2.40f2bde1.webp",
+      "media/exercises/bras/curl-incline-halteres-frame3.643e5916.webp",
+    ],
+  },
   "curl-marteau-halteres": {
     thumbnail: "media/exercises/bras/curl-marteau-halteres-thumb.9220b8f3.webp",
     photo: "media/exercises/bras/curl-marteau-halteres.32707ba9.webp",
@@ -90,9 +99,9 @@ export const exerciseMedia = {
     thumbnail: "media/exercises/core/dead-bug-thumb.380a357c.webp",
     photo: "media/exercises/core/dead-bug.c3612f0e.webp",
     frames: [
-      "media/exercises/core/dead-bug-frame1.31cc8172.webp",
-      "media/exercises/core/dead-bug-frame2.f8b6e2cf.webp",
-      "media/exercises/core/dead-bug-frame3.9eea95ff.webp",
+      "media/exercises/core/dead-bug-frame1.4d7b2aee.webp",
+      "media/exercises/core/dead-bug-frame2.65bad730.webp",
+      "media/exercises/core/dead-bug-frame3.fa4582b5.webp",
     ],
   },
   "developpe-couche-barre": {
@@ -225,9 +234,9 @@ export const exerciseMedia = {
     thumbnail: "media/exercises/core/hollow-body-genoux-thumb.8b5139f2.webp",
     photo: "media/exercises/core/hollow-body-genoux.542901c9.webp",
     frames: [
-      "media/exercises/core/hollow-body-genoux-frame1.60552bc1.webp",
-      "media/exercises/core/hollow-body-genoux-frame2.8a3ae15a.webp",
-      "media/exercises/core/hollow-body-genoux-frame3.9f39a153.webp",
+      "media/exercises/core/hollow-body-genoux-frame1.3a9a36f6.webp",
+      "media/exercises/core/hollow-body-genoux-frame2.fb7145f1.webp",
+      "media/exercises/core/hollow-body-genoux-frame3.6e156cd5.webp",
     ],
   },
   "import-curl-biceps-ez": {
@@ -252,9 +261,9 @@ export const exerciseMedia = {
     thumbnail: "media/exercises/mobilite/import-position-enfant-thumb.59bfee7f.webp",
     photo: "media/exercises/mobilite/import-position-enfant.fe193431.webp",
     frames: [
-      "media/exercises/mobilite/import-position-enfant-frame1.1943b5eb.webp",
-      "media/exercises/mobilite/import-position-enfant-frame2.c69fb5e3.webp",
-      "media/exercises/mobilite/import-position-enfant-frame3.6d8ee40e.webp",
+      "media/exercises/mobilite/import-position-enfant-frame1.526cd38d.webp",
+      "media/exercises/mobilite/import-position-enfant-frame2.341f2239.webp",
+      "media/exercises/mobilite/import-position-enfant-frame3.e6186728.webp",
     ],
   },
   "import-rotation-dos-allonge": {
@@ -315,9 +324,9 @@ export const exerciseMedia = {
     thumbnail: "media/exercises/mobilite/mobilite-cheville-genou-mur-thumb.6dbe3389.webp",
     photo: "media/exercises/mobilite/mobilite-cheville-genou-mur.ff69f842.webp",
     frames: [
-      "media/exercises/mobilite/mobilite-cheville-genou-mur-frame1.8991b68d.webp",
-      "media/exercises/mobilite/mobilite-cheville-genou-mur-frame2.bc3d4e74.webp",
-      "media/exercises/mobilite/mobilite-cheville-genou-mur-frame3.cc7a4228.webp",
+      "media/exercises/mobilite/mobilite-cheville-genou-mur-frame1.918f4efc.webp",
+      "media/exercises/mobilite/mobilite-cheville-genou-mur-frame2.8e296261.webp",
+      "media/exercises/mobilite/mobilite-cheville-genou-mur-frame3.237541f0.webp",
     ],
   },
   "mobilite-figure-4": {
@@ -351,9 +360,9 @@ export const exerciseMedia = {
     thumbnail: "media/exercises/mobilite/mobilite-ouverture-epaules-mur-thumb.70789423.webp",
     photo: "media/exercises/mobilite/mobilite-ouverture-epaules-mur.35bfca42.webp",
     frames: [
-      "media/exercises/mobilite/mobilite-ouverture-epaules-mur-frame1.c7339823.webp",
-      "media/exercises/mobilite/mobilite-ouverture-epaules-mur-frame2.5ec2a284.webp",
-      "media/exercises/mobilite/mobilite-ouverture-epaules-mur-frame3.3bf7cc94.webp",
+      "media/exercises/mobilite/mobilite-ouverture-epaules-mur-frame1.6936ff6d.webp",
+      "media/exercises/mobilite/mobilite-ouverture-epaules-mur-frame2.c6f090d5.webp",
+      "media/exercises/mobilite/mobilite-ouverture-epaules-mur-frame3.bcfeeb61.webp",
     ],
   },
   "mobilite-rotation-golf": {
@@ -392,13 +401,22 @@ export const exerciseMedia = {
       "media/exercises/jambes/montee-banc-frame3.1a7864a1.webp",
     ],
   },
+  "oiseau-pec-deck": {
+    thumbnail: "media/exercises/epaules/oiseau-pec-deck-thumb.86b33e01.webp",
+    photo: "media/exercises/epaules/oiseau-pec-deck.369ddfc7.webp",
+    frames: [
+      "media/exercises/epaules/oiseau-pec-deck-frame1.48eaf073.webp",
+      "media/exercises/epaules/oiseau-pec-deck-frame2.d3133f16.webp",
+      "media/exercises/epaules/oiseau-pec-deck-frame3.5409cdfc.webp",
+    ],
+  },
   "pallof-elastique": {
     thumbnail: "media/exercises/core/pallof-elastique-thumb.17d0853a.webp",
     photo: "media/exercises/core/pallof-elastique.29dab800.webp",
     frames: [
-      "media/exercises/core/pallof-elastique-frame1.accd8178.webp",
-      "media/exercises/core/pallof-elastique-frame2.e424a3ce.webp",
-      "media/exercises/core/pallof-elastique-frame3.0f1836a4.webp",
+      "media/exercises/core/pallof-elastique-frame1.96d7af25.webp",
+      "media/exercises/core/pallof-elastique-frame2.1f357770.webp",
+      "media/exercises/core/pallof-elastique-frame3.ca12c68b.webp",
     ],
   },
   "pallof-press": {
@@ -417,6 +435,15 @@ export const exerciseMedia = {
       "media/exercises/mobilite/papillon-assis-frame1.59ef8614.webp",
       "media/exercises/mobilite/papillon-assis-frame2.7ed4bea1.webp",
       "media/exercises/mobilite/papillon-assis-frame3.34e5c4cb.webp",
+    ],
+  },
+  "pec-deck": {
+    thumbnail: "media/exercises/pecs/pec-deck-thumb.528e9e65.webp",
+    photo: "media/exercises/pecs/pec-deck.7383b76e.webp",
+    frames: [
+      "media/exercises/pecs/pec-deck-frame1.9b989a6e.webp",
+      "media/exercises/pecs/pec-deck-frame2.9276e205.webp",
+      "media/exercises/pecs/pec-deck-frame3.b2627a5b.webp",
     ],
   },
   "planche": {

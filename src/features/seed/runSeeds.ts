@@ -34,6 +34,7 @@ import { seedTestJambesV2 } from "../tests/seedTestJambesV2";
 import { seedFixExercices20261228 } from "../history/seedFixExercices20261228";
 import { seedFixSaisies20261228 } from "../history/seedFixSaisies20261228";
 import { seedHorsFitnessPark20261229 } from "../history/seedHorsFitnessPark20261229";
+import { seedHorsFpPoussee20261229 } from "../program/seedHorsFpPoussee20261229";
 import { seedTractionTestV420261025 } from "../tests/seedTractionTestV4";
 import { seedAddNegatives20261029 } from "../history/seedAddNegatives20261029";
 import { seedWorkout20261101 } from "../history/seedWorkout20261101";
@@ -192,6 +193,7 @@ export const SEEDS: SeedStep[] = [
   /* Seed 65 (28/12/2026) : erreurs de saisie relevées sur la sauvegarde du 28/12, après le seed 64 (mêmes séances possibles). */
   { name: "fixSaisies20261228", dependsOn: ["fixExercices20261228"], run: () => seedFixSaisies20261228() },
   { name: "horsFitnessPark20261229", dependsOn: ["fixSaisies20261228"], run: () => seedHorsFitnessPark20261229() },
+  { name: "horsFpPoussee20261229", dependsOn: ["horsFitnessPark20261229", "exerciseCatalog"], run: () => seedHorsFpPoussee20261229() },
 ];
 
 /**

@@ -168,6 +168,8 @@ export interface InstallMarkers {
   fixSaisies20261228?: string;
   /** Seed 66 : modèle « Muscu hors Fitness Park » et séances des 23, 25, 26 et 28/12 reclassées (29/12/2026). */
   horsFitnessPark20261229?: string;
+  /** Seed 67 : séance hors Fitness Park « poussée » préparée pour le 29/12/2026. */
+  horsFpPoussee20261229?: string;
   /** Seed 42 : crans réels des équipements (perspectives). */
   loadSteps20261022?: string;
   /** Seed 43 : développé épaules machine, plafond RPE 9. */

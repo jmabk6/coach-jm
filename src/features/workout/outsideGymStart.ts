@@ -1,7 +1,7 @@
 import { db } from "../../db/database";
 import { getSessionTemplate } from "../../db/repositories/sessionTemplateRepository";
 import type { Id, PerformedBlock, SessionTemplate } from "../../domain";
-import { HORS_FITNESS_PARK_TEMPLATE_ID, isOutsideGym } from "../../domain/rules/workoutKindRules";
+import { isHorsFitnessParkTemplate, isOutsideGym } from "../../domain/rules/workoutKindRules";
 import { createWorkoutSnapshot } from "./createWorkoutSnapshot";
 import { withPracticeLocks } from "./practiceLocks";
 
@@ -13,16 +13,19 @@ export interface OutsideGymOptions {
 /**
  * Muscu hors Fitness Park (29/12/2026) : si le modèle lancé est
  * « Muscu hors Fitness Park », les briques de départ sont la copie du
- * contenu actuel du modèle choisi (Muscu A–D), ou rien (séance vide).
+ * contenu actuel du modèle choisi (Muscu A–D), ou rien (séance vide). Une
+ * séance hors Fitness Park préparée (`libre-hors-fitness-park-…`) démarre
+ * avec son propre contenu.
  * Jamais de version de cadre, de test ni d'ajustement du pari : la séance
  * ne servira à aucun calcul de charge. Autre modèle : `undefined`.
  */
 export async function outsideGymStart(
-  template: Pick<SessionTemplate, "id">,
+  template: SessionTemplate,
   options: OutsideGymOptions,
 ): Promise<{ blocks: PerformedBlock[] } | undefined> {
-  if (template.id !== HORS_FITNESS_PARK_TEMPLATE_ID) return undefined;
-  if (options.baseTemplateId === undefined) return { blocks: [] };
+  if (!isHorsFitnessParkTemplate(template.id)) return undefined;
+  /* Séance hors Fitness Park préparée : son propre contenu, sans cadre. */
+  if (options.baseTemplateId === undefined) return { blocks: createWorkoutSnapshot(template) };
 
   const base = await getSessionTemplate(options.baseTemplateId);
   if (!base) throw new Error("Modèle de départ introuvable");
@@ -33,7 +36,7 @@ export async function outsideGymStart(
 /** Les modèles dont on peut partir : Muscu A, B, C, D actifs, dans l'ordre des lettres. */
 export async function outsideGymBases(): Promise<SessionTemplate[]> {
   return (await db.sessionTemplates.toArray())
-    .filter((template) => template.status === "active" && template.category === "Musculation" && template.letter !== undefined)
+    .filter((template) => template.status === "active" && template.category === "Musculation" && template.letter !== undefined && !isHorsFitnessParkTemplate(template.id))
     .sort((a, b) => (a.letter ?? "").localeCompare(b.letter ?? ""));
 }
 
