@@ -89,6 +89,7 @@ import { loadTestNames, loadTestRecapCards, type TestRecapCard } from "../tests/
 import "./WorkoutRecapScreen.css";
 import { paths } from "../../app/paths";
 import { SessionName } from "../sessions/SessionName";
+import { isOutsideGym, OUTSIDE_GYM_LABEL } from "../../domain/rules/workoutKindRules";
 
 /** Horizon de « Prochaine séance » (M10.3) : les deux semaines qui suivent la séance. */
 const NEXT_SESSION_HORIZON_DAYS = 14;
@@ -867,7 +868,14 @@ function DetailView({ state, returnTo, children }: { state: Loaded; returnTo: st
         </>
       )}
 
-      {!workout.plannedSessionId && (
+      {isOutsideGym(workout) && (
+        <p className="recap__notice">
+          <Info size={18} strokeWidth={2} aria-hidden="true" />
+          <span>{OUTSIDE_GYM_LABEL} : séance gardée dans ton historique, sans effet sur tes charges, ta progression ni tes records.</span>
+        </p>
+      )}
+
+      {!workout.plannedSessionId && !isOutsideGym(workout) && (
         <p className="recap__notice">
           <Info size={18} strokeWidth={2} aria-hidden="true" />
           <span>

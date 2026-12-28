@@ -1,5 +1,6 @@
 import type { PerformedExerciseBlock, PerformedSeries, WorkoutSession } from "../../domain";
 import { isWorkSeries } from "../../domain/rules/strengthRules";
+import { countsForProgression } from "../../domain/rules/workoutKindRules";
 
 /**
  * Pari traction : la lecture des séances de force (traction assistée de
@@ -55,7 +56,7 @@ export interface BetSession {
  */
 export function betSessions(workouts: readonly WorkoutSession[]): BetSession[] {
   return workouts
-    .filter((workout) => workout.status === "completed" && BET_FORCE_TEMPLATES.includes(workout.sessionTemplateId ?? ""))
+    .filter((workout) => workout.status === "completed" && countsForProgression(workout) && BET_FORCE_TEMPLATES.includes(workout.sessionTemplateId ?? ""))
     .flatMap((workout) => {
       const block = tractionBlock(workout);
       if (!block || block.reducedPrescription) return [];

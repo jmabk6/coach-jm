@@ -26,6 +26,7 @@ import { getWeekStartDate } from "../../domain/rules/programRules";
 import { PROGRAM_V4_START } from "../program/programV4";
 import { LOCKED_LABELS, practiceLockOf } from "../../domain/rules/exerciseClearanceRules";
 import { PERSPECTIVE_TEMPLATES, sourceIdsOf, trackSpecsFrom, type TrackSpec } from "./tracks";
+import { isOutsideGym, progressionWorkouts } from "../../domain/rules/workoutKindRules";
 
 /**
  * Objectif du jour (lot P2, 22/10/2026) : calculé sur les séances
@@ -157,6 +158,8 @@ function notStarted(block: PerformedExerciseBlock): boolean {
 
 /** La séance avec l'objectif figé sur chaque brique éligible qui n'en a pas encore ; inchangée sinon. */
 export function withDayTargets(workout: WorkoutSession, context: DayTargetContext, now: string): WorkoutSession {
+  /* Hors Fitness Park : pas d'objectif du jour. */
+  if (isOutsideGym(workout)) return workout;
   let changed = false;
   const blocks = workout.blocks.map((block) => {
     if (block.kind !== "exercise" || block.dayTarget || !block.sourceBlockId || !notStarted(block)) return block;
@@ -184,7 +187,8 @@ export async function loadDayTargetContext(completed: ReadonlyArray<WorkoutSessi
     }),
   );
   const specs = trackSpecsFrom(templates.filter((template): template is SessionTemplate => template !== undefined), exerciseById, versionByExercise);
-  return { tracks: withPracticeSuspensions(tracks, exerciseById), specs, completed: [...completed], exerciseById };
+  /* Hors Fitness Park : jamais une référence d'objectif. */
+  return { tracks: withPracticeSuspensions(tracks, exerciseById), specs, completed: progressionWorkouts(completed), exerciseById };
 }
 
 /**

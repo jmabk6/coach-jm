@@ -204,3 +204,37 @@
   flex-shrink: 0;
   margin-top: 1px;
 }
+
+/* Muscu hors Fitness Park (29/12/2026) */
+.workout__header .workout__outside-gym {
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-surface-soft);
+  color: var(--color-text-soft);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.workout__empty.outside-gym-start .outside-gym-start__choices {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 12px;
+}
+
+.workout__empty.outside-gym-start .outside-gym-start__choice {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+
+.workout__empty.outside-gym-start .outside-gym-start__empty {
+  font-size: 0.85rem;
+}

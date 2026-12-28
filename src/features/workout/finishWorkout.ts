@@ -17,6 +17,7 @@ import {
 import { completeWorkoutSession, endWorkoutSession, isAwaitingConfirmation, reopenWorkoutSession } from "./engine/workoutEngine";
 import { calculateActiveDurationSec } from "./engine/workoutTime";
 import { settleTestBlocks } from "../tests/settleTestBlocks";
+import { countsForProgression } from "../../domain/rules/workoutKindRules";
 
 export { completeWorkoutSession, endWorkoutSession, isAwaitingConfirmation };
 
@@ -56,7 +57,7 @@ export function milestoneIdFor(workoutId: Id, frameVersionId: Id): Id {
  * elles ne produisent jamais de jalon ni de figeage (conception v1.6, § 4.3).
  */
 function framesApply(workout: WorkoutSession): boolean {
-  return !workout.id.startsWith("import-");
+  return !workout.id.startsWith("import-") && countsForProgression(workout);
 }
 
 /**

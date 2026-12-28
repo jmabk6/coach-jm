@@ -7,6 +7,7 @@ import type {
   WorkoutSession,
 } from "../../domain";
 import { isCardioStepComparable } from "../../domain/rules/workoutRules";
+import { countsForProgression } from "../../domain/rules/workoutKindRules";
 
 export interface LastPerformance {
   workoutId: Id;
@@ -64,7 +65,7 @@ export function findLastPerformances(
 
 function newestFirst(completedWorkouts: WorkoutSession[], exceptWorkoutId?: Id): WorkoutSession[] {
   return [...completedWorkouts]
-    .filter((workout) => workout.status === "completed" && workout.id !== exceptWorkoutId)
+    .filter((workout) => workout.status === "completed" && countsForProgression(workout) && workout.id !== exceptWorkoutId)
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 }
 
@@ -202,7 +203,7 @@ export function findLastComparableStep(
   exceptWorkoutId?: Id,
 ): LastComparableStep | undefined {
   const ordered = [...completedWorkouts]
-    .filter((workout) => workout.status === "completed" && workout.id !== exceptWorkoutId)
+    .filter((workout) => workout.status === "completed" && countsForProgression(workout) && workout.id !== exceptWorkoutId)
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 
   for (const workout of ordered) {

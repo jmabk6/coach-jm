@@ -19,10 +19,13 @@ import { createWorkoutSnapshot, type SnapshotTest } from "./createWorkoutSnapsho
 import { v6SnapshotAdjustments } from "../goals/tractionV6";
 import { getAllExercises } from "../../db/repositories/exerciseRepository";
 import { withPracticeLocks } from "./practiceLocks";
+import { outsideGymStart, type OutsideGymOptions } from "./outsideGymStart";
 
 export async function startWorkout(
   plannedSessionId: Id,
   now: string = new Date().toISOString(),
+  /** Muscu hors Fitness Park : le modèle dont on copie les exercices (absent = séance vide). */
+  options: OutsideGymOptions = {},
 ): Promise<WorkoutSession> {
   const plannedSession = await getPlannedSession(
     plannedSessionId,
@@ -69,11 +72,15 @@ export async function startWorkout(
     );
   }
 
+  /* Muscu hors Fitness Park (29/12/2026) : copie des exercices du modèle choisi,
+     sans cadre, sans test, sans ajustement : rien ne servira aux charges. */
+  const outside = await outsideGymStart(template, options);
+
   /* Tests attachés (lot G.3) : la version active de chaque protocole est
      capturée au démarrage ; un test replanifié ailleurs, ou d'un protocole
      disparu ou en pause, n'entre pas dans la séance. */
   const tests: SnapshotTest[] = [];
-  for (const test of plannedSession.tests ?? []) {
+  for (const test of outside ? [] : (plannedSession.tests ?? [])) {
     if (test.rescheduledToPlannedSessionId !== undefined) continue;
     const protocol = await getTestProtocol(test.protocolId);
     if (!protocol || protocol.status !== "active") continue;
@@ -94,7 +101,7 @@ export async function startWorkout(
     id: `workout-${plannedSession.id}`,
     plannedSessionId: plannedSession.id,
     sessionTemplateId: template.id,
-    kind: "training",
+    kind: outside ? "outside_gym" : "training",
     ...(rpeScale ? { rpeScaleVersionId: rpeScale.id } : {}),
     source: "planned",
     status: "in_progress",
@@ -103,7 +110,9 @@ export async function startWorkout(
     lastActionAt: now,
     activeDurationSec: 0,
     /* Pari traction V6 : semaines test allégées (Muscu B, Muscu C, Cardio C de la veille), négatives dès le 01/11. */
-    blocks: createWorkoutSnapshot(template, frames.versionIdByExercise, frames.versionById, tests, v6SnapshotAdjustments(template, plannedSession.date)),
+    blocks: outside
+      ? outside.blocks
+      : createWorkoutSnapshot(template, frames.versionIdByExercise, frames.versionById, tests, v6SnapshotAdjustments(template, plannedSession.date)),
     createdAt: now,
     updatedAt: now,
   /* Lot L2 : exercices « À valider » ou « Suspendus » sautés et verrouillés dès le démarrage. */

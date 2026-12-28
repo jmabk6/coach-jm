@@ -9,6 +9,7 @@ import type {
   WorkoutSession,
 } from "../../domain";
 import { calculateBlocksVolume, listCompletedRoundChildren, type CoveredAverage } from "./workoutRecap";
+import { countsForProgression } from "../../domain/rules/workoutKindRules";
 
 /**
  * Détail d'un groupe dans une réalisation (§14, mockup 19.2) : la
@@ -275,7 +276,8 @@ export function compareGroupVolumeToPrevious(
   completedWorkouts: WorkoutSession[],
   exerciseById?: ReadonlyMap<Id, Exercise>,
 ): GroupVolumeVsLast | undefined {
-  if (!workout.sessionTemplateId || !block.sourceBlockId || !isGroupReference(block)) return undefined;
+  /* Hors Fitness Park : aucune comparaison de volume, dans aucun sens. */
+  if (!workout.sessionTemplateId || !countsForProgression(workout) || !block.sourceBlockId || !isGroupReference(block)) return undefined;
 
   /* Une assistance ne pèse rien dans le volume (lot a) : chaque enfant
      compte selon l'exercice réellement effectué. */
@@ -287,6 +289,7 @@ export function compareGroupVolumeToPrevious(
     .filter(
       (candidate) =>
         candidate.id !== workout.id &&
+        countsForProgression(candidate) &&
         candidate.status === "completed" &&
         candidate.sessionTemplateId === workout.sessionTemplateId &&
         candidate.startedAt < workout.startedAt,

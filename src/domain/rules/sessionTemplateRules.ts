@@ -7,6 +7,7 @@ import type {
   WeeklyProgram,
   WorkoutSession,
 } from "../models";
+import { countsForProgression } from "./workoutKindRules";
 import { calculateSessionDuration } from "./workoutRules";
 
 /* -------------------------------------------------------------------------- */
@@ -315,9 +316,10 @@ export type SessionTemplateDuration =
  * moyenne de la durée active à partir de 3 (§5, §12).
  */
 /** Programme V4 : les séances qui fondent la moyenne, celles du contenu actuel du modèle. */
-export function durationCompletions<T extends Pick<WorkoutSession, "date">>(template: Pick<SessionTemplate, "contentSince">, completedWorkouts: T[]): T[] {
+export function durationCompletions<T extends Pick<WorkoutSession, "date" | "kind">>(template: Pick<SessionTemplate, "contentSince">, completedWorkouts: T[]): T[] {
   const since = template.contentSince;
-  return since === undefined ? completedWorkouts : completedWorkouts.filter((workout) => workout.date >= since);
+  /* Hors Fitness Park : d'autres machines, une autre durée ; hors de la moyenne. */
+  return completedWorkouts.filter((workout) => countsForProgression(workout) && (since === undefined || workout.date >= since));
 }
 
 export function calculateSessionTemplateDuration(

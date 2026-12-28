@@ -23,9 +23,16 @@ export type PerformedBlockStatus =
  * Nature réelle d'une séance faite (conception technique v1.5, § 2.2).
  * Absent = `"training"` : toutes les séances antérieures au schéma v2
  * sont des séances d'entraînement et conservent leur traitement
- * statistique. Posé au démarrage, jamais modifié après la clôture.
+ * statistique. Posé au démarrage, jamais modifié après la clôture
+ * (sauf reclassement ponctuel par un seed de correction).
+ *
+ * `"outside_gym"` (29/12/2026) : séance faite hors Fitness Park
+ * (vacances, autre salle). Ses séries restent dans l'historique, mais
+ * n'entrent dans aucun calcul de performance : charges proposées,
+ * « Dernière fois », progression, records, comparaisons
+ * (`countsForProgression`).
  */
-export type WorkoutKind = "training";
+export type WorkoutKind = "training" | "outside_gym";
 
 /**
  * Rôle d'une série (v1.5, § 4.4), saisi explicitement, jamais dérivé du

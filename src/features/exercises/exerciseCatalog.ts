@@ -2,6 +2,8 @@ import type { Exercise } from "../../domain";
 import { officialExerciseMedia } from "./exerciseMedia";
 
 const createdAt = "2026-09-14T00:00:00.000Z";
+/* Exercices faits en salle mais saisis sous un autre nom (relevé du 28/12/2026). */
+const added20261228 = "2026-12-28T00:00:00.000Z";
 
 export const exerciseCatalog = [
   // ==========================================================
@@ -495,6 +497,25 @@ export const exerciseCatalog = [
     updatedAt: createdAt,
   },
   {
+    id: "pec-deck",
+    name: "Écarté au pec deck",
+    category: "Musculation",
+    zone: "Pecs",
+    movement: "Isolation",
+    equipment: "Machine",
+    progressionGroup: "Pectoraux",
+    location: "Salle",
+    mode: "series",
+    measurementType: "load_reps",
+    technique: "Assis dos contre le dossier, une poignée de chaque côté, bras presque tendus à hauteur des épaules. Ramène les deux bras devant toi jusqu'à ce que les mains se rejoignent, puis ouvre lentement jusqu'à une amplitude confortable.",
+    description: "Écarté guidé sur machine (butterfly) : isolation des pectoraux, trajectoire stable.",
+    advice: "Coudes légèrement fléchis, épaules basses et dos collé au dossier. Ne laisse pas les bras partir trop loin en arrière à l'ouverture. Les charges changent d'une machine à l'autre : compare-toi sur la même machine.",
+    muscles: ["Pectoraux", "Deltoïdes antérieurs"],
+    status: "active",
+    createdAt: added20261228,
+    updatedAt: added20261228,
+  },
+  {
     id: "pompes",
     name: "Pompes",
     category: "Musculation",
@@ -602,6 +623,25 @@ export const exerciseCatalog = [
     createdAt,
     updatedAt: createdAt,
   },
+  {
+    id: "oiseau-pec-deck",
+    name: "Oiseau au pec deck",
+    category: "Musculation",
+    zone: "Épaules",
+    movement: "Isolation",
+    equipment: "Machine",
+    progressionGroup: "Épaules",
+    location: "Salle",
+    mode: "series",
+    measurementType: "load_reps",
+    technique: "Assis face au dossier du pec deck, poitrine contre le coussin, une poignée dans chaque main, bras tendus devant toi à hauteur des épaules. Ouvre les bras vers l'arrière en gardant les coudes légèrement fléchis, puis reviens lentement.",
+    description: "Écarté inversé sur machine : il cible l'arrière des épaules et le haut du dos.",
+    advice: "Charge légère et mouvement contrôlé : ce sont les épaules qui ouvrent, pas le dos qui se cambre. Garde les épaules basses. Si un côté lâche avant l'autre, arrête la série là.",
+    muscles: ["Deltoïdes postérieurs", "Rhomboïdes", "Trapèzes"],
+    status: "active",
+    createdAt: added20261228,
+    updatedAt: added20261228,
+  },
 
   // ==========================================================
   // BRAS
@@ -625,6 +665,25 @@ export const exerciseCatalog = [
     status: "active",
     createdAt,
     updatedAt: createdAt,
+  },
+  {
+    id: "curl-incline-halteres",
+    name: "Curl incliné haltères",
+    category: "Musculation",
+    zone: "Bras",
+    movement: "Isolation",
+    equipment: "Haltères",
+    progressionGroup: "Bras",
+    location: "Salle",
+    mode: "series",
+    measurementType: "load_reps",
+    technique: "Assis sur un banc incliné à environ 45°, dos et tête contre le dossier, bras tendus vers le sol, paumes vers l'avant. Fléchis les coudes pour monter les haltères sans avancer les bras, puis redescends lentement jusqu'à bras tendus.",
+    description: "Curl assis sur banc incliné : les bras partent derrière le buste, ce qui étire davantage les biceps.",
+    advice: "Prends plus léger qu'au curl debout. Les coudes restent fixes et pointés vers le sol ; contrôle la descente jusqu'en bas, sans élan.",
+    muscles: ["Biceps", "Brachial", "Avant-bras"],
+    status: "active",
+    createdAt: added20261228,
+    updatedAt: added20261228,
   },
   /* Programme V4 (02/11/2026) : créé par le seed 52 (routines V4) ; au catalogue pour ses images. */
   {

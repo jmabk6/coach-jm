@@ -8,6 +8,7 @@ import type {
   TrajectoryWeek,
   WorkoutSession,
 } from "../models";
+import { countsForProgression } from "./workoutKindRules";
 
 /**
  * Perspectives au 31 mars (lot P1, 22/10/2026) — règles pures.
@@ -151,7 +152,8 @@ export function trackResults(
 ): SessionResult[] {
   const wanted = new Set(sourceBlockIds);
   return workouts
-    .filter((workout) => workout.status === "completed" && (from === undefined || workout.date >= from))
+    /* Hors Fitness Park (29/12/2026) : jamais un résultat de piste. */
+    .filter((workout) => workout.status === "completed" && countsForProgression(workout) && (from === undefined || workout.date >= from))
     .flatMap((workout) =>
       workout.blocks.flatMap((block): SessionResult[] => {
         if (block.kind !== "exercise" || block.status !== "performed" || !block.sourceBlockId || !wanted.has(block.sourceBlockId)) return [];

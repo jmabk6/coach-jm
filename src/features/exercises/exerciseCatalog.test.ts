@@ -4,7 +4,9 @@ import { exerciseCatalog } from "./exerciseCatalog";
 describe("exerciseCatalog", () => {
   it("contient les 61 exercices officiels : les 48 d'origine, les 7 du programme V1 (lot D), les 5 des routines du soir (lot K.0) et le leg curl couché (27/09/2026)", () => {
     /* + abdos machine, rotary, presse à une jambe et squat sur chaise (programme 4+2, 12/11/2026). */
-    expect(exerciseCatalog).toHaveLength(72);
+    /* + écarté au pec deck, oiseau au pec deck et curl incliné haltères (relevé du 28/12/2026). */
+    expect(exerciseCatalog).toHaveLength(75);
+    expect(exerciseCatalog.filter((exercise) => ["pec-deck", "oiseau-pec-deck", "curl-incline-halteres"].includes(exercise.id)).map((exercise) => exercise.measurementType)).toEqual(["load_reps", "load_reps", "load_reps"]);
     expect(exerciseCatalog.filter((exercise) => ["crunch-machine", "rotary"].includes(exercise.id)).map((exercise) => exercise.measurementType)).toEqual(["load_reps", "load_reps"]);
     const routines = ["bird-dog", "crunch-inverse", "hollow-body-genoux", "etirement-epaule-main-dos", "papillon-assis"];
     expect(exerciseCatalog.filter((exercise) => routines.includes(exercise.id))).toHaveLength(5);
@@ -31,7 +33,7 @@ describe("exerciseCatalog", () => {
     }, {});
 
     expect(counts).toEqual({
-      Musculation: 47,
+      Musculation: 50,
       Cardio: 6,
       Mobilité: 16,
       "Test mobilité": 3,

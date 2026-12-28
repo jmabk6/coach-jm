@@ -9,6 +9,7 @@ import { loadActiveFrameVersions } from "../strength/activeFrameVersions";
 import { createWorkoutSnapshot } from "./createWorkoutSnapshot";
 import { getAllExercises } from "../../db/repositories/exerciseRepository";
 import { withPracticeLocks } from "./practiceLocks";
+import { outsideGymStart, type OutsideGymOptions } from "./outsideGymStart";
 
 /**
  * Démarre une réalisation libre (§10) : sans modèle, la séance part vide
@@ -21,6 +22,8 @@ export async function startFreeWorkout(
   date: string,
   now: string = new Date().toISOString(),
   template?: SessionTemplate,
+  /** Muscu hors Fitness Park : le modèle dont on copie les exercices (absent = séance vide). */
+  options: OutsideGymOptions = {},
 ): Promise<WorkoutSession> {
   const inProgressWorkout =
     await getInProgressWorkout();
@@ -32,15 +35,17 @@ export async function startFreeWorkout(
   }
 
   if (template) assertRoutineStartable(template);
+  const outside = template ? await outsideGymStart(template, options) : undefined;
 
   /* Échelle de RPE et versions de cadre actives, capturées au démarrage (v1.6, § 4.3, § 4.5). */
   const [rpeScale, frames] = await Promise.all([getActiveRpeScaleVersion(), loadActiveFrameVersions()]);
 
   const exercises = template ? await getAllExercises() : [];
+  const blocks = outside ? outside.blocks : template ? createWorkoutSnapshot(template, frames.versionIdByExercise, frames.versionById) : [];
   const workout: WorkoutSession = withPracticeLocks({
     id: `free-${date}-${now}`,
     ...(template ? { sessionTemplateId: template.id } : {}),
-    kind: "training",
+    kind: outside ? "outside_gym" : "training",
     ...(rpeScale ? { rpeScaleVersionId: rpeScale.id } : {}),
     source: "free",
     status: "in_progress",
@@ -48,7 +53,7 @@ export async function startFreeWorkout(
     startedAt: now,
     lastActionAt: now,
     activeDurationSec: 0,
-    blocks: template ? createWorkoutSnapshot(template, frames.versionIdByExercise, frames.versionById) : [],
+    blocks,
     createdAt: now,
     updatedAt: now,
   /* Lot L2 : exercices « À valider » ou « Suspendus » sautés et verrouillés dès le démarrage. */

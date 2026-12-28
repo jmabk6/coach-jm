@@ -25,6 +25,7 @@ import {
   type ExercisePerformanceMetric,
 } from "../exercises/exercisePerformance";
 import { goalProgressFrom, type GoalProgress } from "./goalProgress";
+import { progressionWorkouts } from "../../domain/rules/workoutKindRules";
 
 /**
  * M5 — Objectif > Progression (lot H.4). La courbe et les cartes ne lisent
@@ -280,7 +281,7 @@ export async function loadGoalDetail(key: GoalKey, today: string): Promise<GoalD
 
   const secondary = goal.secondaryIndicators.map((indicator) =>
     indicator.kind === "exercise"
-      ? exerciseCard(indicator, exerciseById.get(indicator.exerciseId), workouts)
+      ? exerciseCard(indicator, exerciseById.get(indicator.exerciseId), progressionWorkouts(workouts))
       : measureCard(indicator, versions.get(indicator.protocolId), results),
   );
 
@@ -308,6 +309,6 @@ export async function loadGoalDetail(key: GoalKey, today: string): Promise<GoalD
       ? { composition: [compositionSummary(withings, "fatPct", today), compositionSummary(withings, "muscleKg", today)] }
       : {}),
     linkedSessions: linkedSessionsOf(goal, workouts, exerciseById),
-    ...(HOLD_CURVES_V4[goal.key] ? { holds: HOLD_CURVES_V4[goal.key]!.map((item) => ({ ...item, curve: holdCurveOf(item.exerciseId, workouts) })) } : {}),
+    ...(HOLD_CURVES_V4[goal.key] ? { holds: HOLD_CURVES_V4[goal.key]!.map((item) => ({ ...item, curve: holdCurveOf(item.exerciseId, progressionWorkouts(workouts)) })) } : {}),
   };
 }

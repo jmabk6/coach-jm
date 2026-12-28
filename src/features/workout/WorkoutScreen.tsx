@@ -85,6 +85,8 @@ import "./WorkoutScreen.css";
 import "./WorkoutBlocks.css";
 import { paths } from "../../app/paths";
 import { SessionName } from "../sessions/SessionName";
+import { isOutsideGym, OUTSIDE_GYM_LABEL } from "../../domain/rules/workoutKindRules";
+import { OutsideGymStartCard } from "./OutsideGymStartCard";
 
 /** Le test traction : il part du palier A réel du pari V6. */
 const TRACTION_PROTOCOL_ID = "protocol-traction";
@@ -101,7 +103,7 @@ const EMPTY_VERSIONS: ReadonlyMap<Id, StrengthFrameVersion> = new Map();
 export function WorkoutScreen() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { state, apply, error, clearError } = useWorkoutSession();
+  const { state, apply, error, clearError, reload } = useWorkoutSession();
   const [busy, setBusy] = useState(false);
   /* Retour d'une perspective (P3) : l'exercice consulté était ouvert, il le reste. */
   const [peekedId, setPeekedId] = useState<Id | undefined>(() => readWorkoutPosition()?.blockId);
@@ -559,8 +561,11 @@ export function WorkoutScreen() {
         </h1>
         <p className="workout__subtitle">
           Débutée à {formatClock(workout.startedAt)}
-          {workout.source === "free" && template ? " · Séance supplémentaire" : ""}
+          {workout.source === "free" && template && !isOutsideGym(workout) ? " · Séance supplémentaire" : ""}
         </p>
+        {isOutsideGym(workout) && (
+          <p className="workout__outside-gym">{OUTSIDE_GYM_LABEL} · ne compte pas pour tes charges</p>
+        )}
       </header>
 
       {openPause && (
@@ -623,7 +628,9 @@ export function WorkoutScreen() {
         </p>
       )}
 
-      {blocks.length === 0 ? (
+      {blocks.length === 0 && isOutsideGym(workout) ? (
+        <OutsideGymStartCard workoutId={workout.id} onFilled={reload} />
+      ) : blocks.length === 0 ? (
         <div className="workout__empty">
           <h2>Aucun exercice pour le moment</h2>
           <p>Ajoute les exercices au fil de la séance, selon les machines disponibles.</p>

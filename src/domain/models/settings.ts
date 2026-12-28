@@ -162,6 +162,12 @@ export interface InstallMarkers {
   calendrier20261115?: string;
   /** Seed 63 : test jambes V2 (endurance), au mardi de la semaine de tests ; objectif Jambes sur les squats sur chaise. */
   testJambesV2_20261113?: string;
+  /** Seed 64 : six briques saisies sous un autre exercice passent sur l'exercice réellement fait (relevé du 28/12/2026). */
+  fixExercices20261228?: string;
+  /** Seed 65 : erreurs de saisie relevées le 28/12/2026, corrigées une par une. */
+  fixSaisies20261228?: string;
+  /** Seed 66 : modèle « Muscu hors Fitness Park » et séances des 23, 25, 26 et 28/12 reclassées (29/12/2026). */
+  horsFitnessPark20261229?: string;
   /** Seed 42 : crans réels des équipements (perspectives). */
   loadSteps20261022?: string;
   /** Seed 43 : développé épaules machine, plafond RPE 9. */

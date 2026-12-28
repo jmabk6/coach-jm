@@ -29,6 +29,7 @@ import { estimateSessionTemplateDurationSec } from "../../domain/rules/sessionTe
 import { formatBlockCompletion, summarizeBlockCompletion } from "./engine/workoutBlocks";
 import { findSubstitutionRound } from "./engine/workoutEngine";
 import { summarizeRests, type RestSummary } from "./engine/workoutTime";
+import { countsForProgression } from "../../domain/rules/workoutKindRules";
 
 /**
  * Récapitulatif d'une réalisation (§14), en lecture : cartes de tête,
@@ -537,12 +538,14 @@ export function compareVolumeToPrevious(
   completedWorkouts: WorkoutSession[],
   exerciseById?: ReadonlyMap<Id, Exercise>,
 ): VolumeComparison | undefined {
-  if (!workout.sessionTemplateId || !isVolumePerimeterIntact(workout)) return undefined;
+  /* Hors Fitness Park : aucune comparaison de volume, dans aucun sens. */
+  if (!workout.sessionTemplateId || !countsForProgression(workout) || !isVolumePerimeterIntact(workout)) return undefined;
 
   const previous = completedWorkouts
     .filter(
       (candidate) =>
         candidate.id !== workout.id &&
+        countsForProgression(candidate) &&
         candidate.status === "completed" &&
         candidate.sessionTemplateId === workout.sessionTemplateId &&
         candidate.startedAt < workout.startedAt,

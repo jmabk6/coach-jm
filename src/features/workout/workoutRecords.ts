@@ -4,6 +4,7 @@ import { isWorkSeries } from "../../domain/rules/strengthRules";
 import { getLoadKg } from "../../domain/rules/workoutRules";
 import { roundChildAsSeries } from "./workoutGroupDetail";
 import { pickBestSeries } from "./workoutBlockDetail";
+import { countsForProgression } from "../../domain/rules/workoutKindRules";
 
 /**
  * Records d'une séance (conception V2 § 5.6, D22, N7, N10) — fonction pure.
@@ -220,8 +221,9 @@ export function computeWorkoutRecords(
   /** Modèles de catégorie Routine : leurs séances n'ont ni record ni place dans l'historique. */
   routineTemplateIds: ReadonlySet<Id> = new Set(),
 ): WorkoutRecordsSummary {
+  /* Hors Fitness Park : ni record, ni référence de record (comme une routine). */
   const isRoutine = (item: WorkoutSession) =>
-    item.sessionTemplateId !== undefined && routineTemplateIds.has(item.sessionTemplateId);
+    !countsForProgression(item) || (item.sessionTemplateId !== undefined && routineTemplateIds.has(item.sessionTemplateId));
   if (isRoutine(workout)) return { records: [], references: [] };
 
   const earlier = allWorkouts.filter(

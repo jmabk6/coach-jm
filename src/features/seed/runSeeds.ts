@@ -31,6 +31,9 @@ import { seedFixDeveloppeEpaules20261110 } from "../history/seedFixDeveloppeEpau
 import { seedCalendrier20261115, seedCardiosLibres20261115, seedProgramMuscu20261115 } from "../program/seedProgram20261115";
 import { seedNow20261115 } from "../program/program20261115";
 import { seedTestJambesV2 } from "../tests/seedTestJambesV2";
+import { seedFixExercices20261228 } from "../history/seedFixExercices20261228";
+import { seedFixSaisies20261228 } from "../history/seedFixSaisies20261228";
+import { seedHorsFitnessPark20261229 } from "../history/seedHorsFitnessPark20261229";
 import { seedTractionTestV420261025 } from "../tests/seedTractionTestV4";
 import { seedAddNegatives20261029 } from "../history/seedAddNegatives20261029";
 import { seedWorkout20261101 } from "../history/seedWorkout20261101";
@@ -184,6 +187,11 @@ export const SEEDS: SeedStep[] = [
   { name: "calendrier20261115", dependsOn: ["programmeMuscu20261115", "cardiosLibres20261115", "calendrierV5"], run: () => seedCalendrier20261115(seedNow20261115()) },
   /* Seed 63 (13/11/2026) : test jambes V2, après le calendrier 4+2 (le mardi de test vit dans le Cardio A). */
   { name: "testJambesV2_20261113", dependsOn: ["calendrier20261115", "testProtocols"], run: () => seedTestJambesV2(seedNow20261115()) },
+  /* Seed 64 (28/12/2026) : exercices saisis sous un autre nom, passés sur l'exercice réellement fait ; après le catalogue (3 nouveaux exercices). */
+  { name: "fixExercices20261228", dependsOn: ["exerciseCatalog"], run: () => seedFixExercices20261228() },
+  /* Seed 65 (28/12/2026) : erreurs de saisie relevées sur la sauvegarde du 28/12, après le seed 64 (mêmes séances possibles). */
+  { name: "fixSaisies20261228", dependsOn: ["fixExercices20261228"], run: () => seedFixSaisies20261228() },
+  { name: "horsFitnessPark20261229", dependsOn: ["fixSaisies20261228"], run: () => seedHorsFitnessPark20261229() },
 ];
 
 /**

@@ -23,6 +23,7 @@ import {
   formatSimpleMeasurement,
   type CoveredAverage,
 } from "./workoutRecap";
+import { countsForProgression } from "../../domain/rules/workoutKindRules";
 
 /**
  * Détail d'un exercice dans une réalisation (§14, mockup 19.3, décision
@@ -212,6 +213,8 @@ export function buildExerciseHistory(
     .filter(
       (workout) =>
         workout.status === "completed" &&
+        /* Hors Fitness Park : pas dans l'historique comparatif d'un exercice. */
+        countsForProgression(workout) &&
         (current === undefined ||
           (workout.id !== current.id && workout.startedAt < current.startedAt)),
     )

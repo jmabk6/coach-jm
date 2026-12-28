@@ -1,0 +1,105 @@
+import "fake-indexeddb/auto";
+
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { db } from "../../db/database";
+import type { PerformedExerciseBlock, WorkoutSession } from "../../domain";
+import { countsForProgression, HORS_FITNESS_PARK_TEMPLATE_ID } from "../../domain/rules/workoutKindRules";
+import { resumeSeedsForTests, runSeeds } from "../seed/runSeeds";
+import { findLastPerformances } from "./lastPerformance";
+import { buildExerciseHistory } from "./workoutBlockDetail";
+import { fillOutsideGymFrom, outsideGymBases } from "./outsideGymStart";
+import { startFreeWorkout } from "./startFreeWorkout";
+import { startWorkout } from "./startWorkout";
+
+describe("countsForProgression", () => {
+  it("compte une séance normale, ancienne ou importée ; pas une séance hors Fitness Park, même au modèle de Muscu A", () => {
+    expect(countsForProgression({})).toBe(true);
+    expect(countsForProgression({ kind: "training" })).toBe(true);
+    expect(countsForProgression({ kind: "outside_gym" })).toBe(false);
+    expect(countsForProgression({ kind: "outside_gym", sessionTemplateId: "v2-muscu-a" } as WorkoutSession)).toBe(false);
+  });
+
+  it("« Dernière fois » ignore une séance hors Fitness Park plus récente", () => {
+    const at = (id: string, startedAt: string, kg: number, kind?: WorkoutSession["kind"]) =>
+      ({
+        id,
+        status: "completed",
+        ...(kind ? { kind } : {}),
+        date: startedAt.slice(0, 10),
+        startedAt,
+        blocks: [{ id: `${id}-b`, kind: "exercise", exerciseId: "chest-press", status: "completed", series: [{ id: `${id}-s`, status: "completed", reps: 8, load: { kind: "total", kg } }] }],
+      }) as unknown as WorkoutSession;
+    const last = findLastPerformances([at("fp", "2026-12-14T08:00:00.000Z", 50), at("ailleurs", "2026-12-28T08:00:00.000Z", 76.5, "outside_gym")]);
+    expect(last.get("chest-press")?.workoutId).toBe("fp");
+  });
+});
+
+describe("lancer une Muscu hors Fitness Park", () => {
+  beforeEach(async () => {
+    await db.delete();
+    await db.open();
+    resumeSeedsForTests();
+    await runSeeds();
+  });
+
+  afterEach(async () => {
+    db.close();
+    await db.delete();
+  });
+
+  it("le modèle existe, actif, en Musculation ; on peut partir de Muscu A, B, C ou D", async () => {
+    expect(await db.sessionTemplates.get(HORS_FITNESS_PARK_TEMPLATE_ID)).toMatchObject({ status: "active", category: "Musculation" });
+    const bases = await outsideGymBases();
+    expect(bases.length).toBeGreaterThan(0);
+    expect(bases.every((template) => template.letter !== undefined && template.id !== HORS_FITNESS_PARK_TEMPLATE_ID)).toBe(true);
+  });
+
+  it("séance libre : vide et hors Fitness Park ; « Partir de » copie les exercices sans palier", async () => {
+    const template = (await db.sessionTemplates.get(HORS_FITNESS_PARK_TEMPLATE_ID))!;
+    const started = await startFreeWorkout("2026-12-30", "2026-12-30T09:00:00.000Z", template);
+    expect(started.kind).toBe("outside_gym");
+    expect(started.blocks).toEqual([]);
+
+    const base = (await outsideGymBases())[0]!;
+    await fillOutsideGymFrom(started.id, base.id, "2026-12-30T09:01:00.000Z");
+    const filled = (await db.workouts.get(started.id))!;
+    expect(filled.kind).toBe("outside_gym");
+    expect(filled.blocks.length).toBeGreaterThan(0);
+    expect(filled.blocks.filter((block): block is PerformedExerciseBlock => block.kind === "exercise").every((block) => block.frameVersionId === undefined)).toBe(true);
+
+    /* Une seconde fois : déjà remplie, rien ne change. */
+    await fillOutsideGymFrom(started.id, base.id);
+    expect((await db.workouts.get(started.id))!.blocks).toEqual(filled.blocks);
+  });
+
+  it("séance planifiée avec un modèle de départ : copie sans palier ; un autre modèle reste une séance normale", async () => {
+    const base = (await outsideGymBases())[0]!;
+    await db.plannedSessions.put({ id: "p-hfp", sessionTemplateId: HORS_FITNESS_PARK_TEMPLATE_ID, date: "2026-12-30", status: "planned", createdAt: "x", updatedAt: "x" } as never);
+    const outside = await startWorkout("p-hfp", "2026-12-30T09:00:00.000Z", { baseTemplateId: base.id });
+    expect(outside.kind).toBe("outside_gym");
+    expect(outside.blocks.length).toBeGreaterThan(0);
+    expect(outside.blocks.some((block) => block.kind === "exercise" && block.frameVersionId !== undefined)).toBe(false);
+    await db.workouts.clear();
+
+    await db.plannedSessions.put({ id: "p-b", sessionTemplateId: base.id, date: "2026-12-31", status: "planned", createdAt: "x", updatedAt: "x" } as never);
+    const normal = await startWorkout("p-b", "2026-12-31T09:00:00.000Z", { baseTemplateId: "v2-muscu-c" });
+    expect(normal.kind).toBe("training");
+  });
+});
+
+describe("historiques d'exercice", () => {
+  const at = (id: string, startedAt: string, kg: number, kind?: WorkoutSession["kind"]) =>
+    ({
+      id,
+      status: "completed",
+      ...(kind ? { kind } : {}),
+      date: startedAt.slice(0, 10),
+      startedAt,
+      blocks: [{ id: `${id}-b`, kind: "exercise", exerciseId: "chest-press", status: "completed", series: [{ id: `${id}-s`, status: "completed", reps: 8, load: { kind: "total", kg }, completedAt: startedAt }] }],
+    }) as unknown as WorkoutSession;
+  const workouts = [at("fp", "2026-12-14T08:00:00.000Z", 50), at("ailleurs", "2026-12-28T08:00:00.000Z", 76.5, "outside_gym")];
+
+  it("détail d'une brique : seulement les séances Fitness Park", () => {
+    expect(buildExerciseHistory("chest-press", workouts, undefined, undefined).map((entry) => entry.workoutId)).toEqual(["fp"]);
+  });
+});

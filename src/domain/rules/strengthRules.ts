@@ -15,6 +15,7 @@ import type {
 import { getLoadKg } from "./workoutRules";
 import { isAssistanceExercise } from "./loadSemanticsRules";
 import { nextLoadDown, nextLoadUp } from "./progressionRules";
+import { countsForProgression } from "./workoutKindRules";
 
 /**
  * Règles pures du module Musculation (conception v1.6, § 4) : l'échelle
@@ -571,6 +572,7 @@ export function proposeRaise(
       workout.status === "completed" &&
       workout.id !== last.workoutId &&
       !workout.id.startsWith("import-") &&
+      countsForProgression(workout) &&
       workout.startedAt > after &&
       frameVersionIdsOf(workout).has(version.id),
   );
@@ -613,7 +615,7 @@ export function listVersionSessions(
   const result: StagnationSession[] = [];
 
   for (const workout of [...workouts].sort((a, b) => a.startedAt.localeCompare(b.startedAt))) {
-    if (workout.status !== "completed" || workout.id.startsWith("import-")) continue;
+    if (workout.status !== "completed" || workout.id.startsWith("import-") || !countsForProgression(workout)) continue;
 
     const series = seriesByFrameVersion(workout).get(version.id);
     if (!series) continue;

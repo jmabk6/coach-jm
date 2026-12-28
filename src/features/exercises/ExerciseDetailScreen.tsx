@@ -33,6 +33,7 @@ import {
 import { FrameSection } from "../strength/FrameSection";
 import { ExerciseDemonstration } from "./ExerciseDemonstration";
 import "./ExerciseDetailScreen.css";
+import { progressionWorkouts } from "../../domain/rules/workoutKindRules";
 
 /**
  * Fiche exercice (refonte du 26/09/2026, maquette validée) : en-tête,
@@ -128,7 +129,8 @@ export function ExerciseDetailScreen() {
           status: "success",
           exercise,
           allExercises,
-          performanceHistory: buildExercisePerformanceHistory(exercise, workouts),
+          /* Hors Fitness Park : ni dans les dernières séances, ni dans la meilleure série, ni dans la courbe. */
+          performanceHistory: buildExercisePerformanceHistory(exercise, progressionWorkouts(workouts)),
           completedWorkouts: workouts,
           frameVersion: active,
           lastSeries: findLastPerformances(workouts).get(exercise.id)?.allSeries,

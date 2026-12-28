@@ -16,6 +16,7 @@ import {
 } from "../../domain/rules/strengthRules";
 import { getLoadKg } from "../../domain/rules/workoutRules";
 import { listSeriesByExercise } from "../workout/lastPerformance";
+import { countsForProgression } from "../../domain/rules/workoutKindRules";
 
 /**
  * Lectures pures d'un cadre (conception v1.6, § 4.2 bis, § 4.4 bis) :
@@ -32,7 +33,8 @@ export interface CurrentLoad {
 
 function completedDesc(workouts: ReadonlyArray<WorkoutSession>): WorkoutSession[] {
   return workouts
-    .filter((workout) => workout.status === "completed")
+    /* Hors Fitness Park : jamais la charge actuelle d'un palier. */
+    .filter((workout) => workout.status === "completed" && countsForProgression(workout))
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 }
 
@@ -99,7 +101,7 @@ export function lastSessionOutcome(
   workouts: ReadonlyArray<WorkoutSession>,
 ): LastSessionOutcome | undefined {
   for (const workout of completedDesc(workouts)) {
-    if (workout.id.startsWith("import-")) continue;
+    if (workout.id.startsWith("import-") || !countsForProgression(workout)) continue;
     if (!frameVersionIdsOf(workout).has(version.id)) continue;
 
     const series = seriesByFrameVersion(workout).get(version.id);
@@ -119,7 +121,7 @@ export function frameOutcomesOf(
 ): Map<Id, FrameValidationResult> {
   const outcomes = new Map<Id, FrameValidationResult>();
 
-  if (workout.id.startsWith("import-")) return outcomes;
+  if (workout.id.startsWith("import-") || !countsForProgression(workout)) return outcomes;
 
   for (const [versionId, series] of seriesByFrameVersion(workout)) {
     const version = versionById.get(versionId);

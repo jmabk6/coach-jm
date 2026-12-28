@@ -21,6 +21,7 @@ import { loadActiveFrameVersions, type ActiveFrameVersions } from "../strength/a
 import { applyWorkoutAction, type WorkoutAction } from "./engine/persistWorkout";
 import { findLastOwnBlockPerformances, findLastPerformances, type LastPerformance } from "./lastPerformance";
 import { freezeDayTargets } from "../perspectives/dayTargets";
+import { isOutsideGym, progressionWorkouts } from "../../domain/rules/workoutKindRules";
 
 export interface WorkoutSessionData {
   workout: WorkoutSession;
@@ -92,11 +93,17 @@ export function useWorkoutSession(): {
         return;
       }
 
+      /* Hors Fitness Park (29/12/2026) : aucune référence de performance pour une séance faite ailleurs
+         (pas de « Dernière fois », pas d'objectif du jour, pas de cadre sur un exercice ajouté) ;
+         pour une séance normale, les séances faites ailleurs ne servent jamais de référence. */
+      const outside = isOutsideGym(workout);
+      const history = outside ? [] : progressionWorkouts(completed);
+
       /* Perspectives (22/10/2026) : l'objectif du jour se fige à l'ouverture, avant tout geste ; sans effet sur le chrono. */
-      const withTargets = (await freezeDayTargets(workout.id, completed).catch(() => undefined)) ?? workout;
+      const withTargets = outside ? workout : ((await freezeDayTargets(workout.id, history).catch(() => undefined)) ?? workout);
       if (cancelled) return;
 
-      const [template, rpeScale, frames] = await Promise.all([
+      const [template, rpeScale, activeFrames] = await Promise.all([
         workout.sessionTemplateId ? getSessionTemplate(workout.sessionTemplateId) : undefined,
         workout.rpeScaleVersionId ? getRpeScaleVersion(workout.rpeScaleVersionId) : getActiveRpeScaleVersion(),
         loadActiveFrameVersions(),
@@ -104,14 +111,16 @@ export function useWorkoutSession(): {
 
       if (cancelled) return;
 
+      const frames: ActiveFrameVersions = outside ? { ...activeFrames, versionIdByExercise: new Map() } : activeFrames;
+
       setState({
         status: "ready",
         workout: withTargets,
         template,
         exerciseById: new Map(exercises.map((exercise) => [exercise.id, exercise])),
-        lastByExercise: findLastPerformances(completed, workout.id),
-        lastByOwnBlock: findLastOwnBlockPerformances(completed, workout.sessionTemplateId, workout.id),
-        completedWorkouts: completed,
+        lastByExercise: findLastPerformances(history, workout.id),
+        lastByOwnBlock: findLastOwnBlockPerformances(history, workout.sessionTemplateId, workout.id),
+        completedWorkouts: history,
         rpeScale,
         frames,
         testResults,
