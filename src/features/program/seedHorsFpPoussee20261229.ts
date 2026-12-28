@@ -43,7 +43,7 @@ const BLOCKS: Array<Omit<ExerciseBlock, "position">> = [
   block("elevations", "elevations-laterales-halteres", reps(4, 12, 15, 90), "6 kg."),
   block("pec-deck", "pec-deck", reps(2, 12, 15, 90), "En finition. Repère : 50 kg × 15, mais sur une autre machine."),
   block("oiseau", "oiseau-pec-deck", reps(2, 15, 15, 60), "Ou face pull (remplacer l'exercice). Équilibre les épaules après autant de poussée."),
-  block("crunch", "crunch-poulie", reps(3, 12, 15, 45), "Crunch à la poulie, debout."),
+  block("crunch", "crunch-poulie-debout", reps(3, 12, 15, 45), "Debout, dos à la poulie haute."),
   block("pallof", "pallof-press", reps(2, 12, 12, 45), "12 par côté."),
   block("triceps-tete", "extension-triceps-dessus-tete", reps(3, 10, 15, 90), "Au-dessus de la tête, à la poulie."),
   block("triceps-corde", "extension-triceps-poulie", reps(2, 12, 15, 60), "Poulie haute, à la corde."),
@@ -74,5 +74,30 @@ export async function seedHorsFpPoussee20261229(now: string = new Date().toISOSt
       await db.sessionTemplates.put(horsFpPousseeTemplate(now, position));
     }
     await db.settings.put({ key: "install", value: { ...install, horsFpPoussee20261229: now } });
+  });
+}
+
+/**
+ * Seed 68 — dans la séance « poussée » déjà installée, le crunch poulie (à
+ * genoux) devient le crunch poulie debout (29/12/2026). Seulement si la brique
+ * porte encore le crunch poulie ; une seule fois.
+ */
+export async function seedCrunchDebout20261229(now: string = new Date().toISOString()): Promise<void> {
+  await db.transaction("rw", db.sessionTemplates, db.settings, async () => {
+    const install = (await db.settings.get("install"))?.value as InstallMarkers | undefined;
+    if (install?.crunchDebout20261229 !== undefined) return;
+    const template = await db.sessionTemplates.get(HORS_FP_POUSSEE_ID);
+    const crunchId = `${HORS_FP_POUSSEE_ID}-crunch`;
+    const crunch = template?.blocks.find((item) => item.id === crunchId);
+    if (template && crunch?.kind === "exercise" && crunch.exerciseId === "crunch-poulie") {
+      await db.sessionTemplates.put({
+        ...template,
+        blocks: template.blocks.map((item) =>
+          item.id === crunchId && item.kind === "exercise" ? { ...item, exerciseId: "crunch-poulie-debout", notes: "Debout, dos à la poulie haute." } : item,
+        ),
+        updatedAt: now,
+      });
+    }
+    await db.settings.put({ key: "install", value: { ...install, crunchDebout20261229: now } });
   });
 }

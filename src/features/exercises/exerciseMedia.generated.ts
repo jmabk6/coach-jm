@@ -59,6 +59,15 @@ export const exerciseMedia = {
       "media/exercises/core/crunch-poulie-frame3.8681592e.webp",
     ],
   },
+  "crunch-poulie-debout": {
+    thumbnail: "media/exercises/core/crunch-poulie-debout-thumb.38b48cce.webp",
+    photo: "media/exercises/core/crunch-poulie-debout.340e9275.webp",
+    frames: [
+      "media/exercises/core/crunch-poulie-debout-frame1.1a157fa1.webp",
+      "media/exercises/core/crunch-poulie-debout-frame2.782a1dc4.webp",
+      "media/exercises/core/crunch-poulie-debout-frame3.8cdbad4f.webp",
+    ],
+  },
   "curl-biceps-poulie": {
     thumbnail: "media/exercises/bras/curl-biceps-poulie-thumb.6db75692.webp",
     photo: "media/exercises/bras/curl-biceps-poulie.a2cc1230.webp",

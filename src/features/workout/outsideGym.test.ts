@@ -131,3 +131,36 @@ describe("séance hors Fitness Park préparée du 29/12 (seed 67)", () => {
     expect((await outsideGymBases()).some((item) => item.id === template.id)).toBe(false);
   });
 });
+
+describe("crunch poulie debout (seed 68)", () => {
+  beforeEach(async () => {
+    await db.delete();
+    await db.open();
+    resumeSeedsForTests();
+  });
+
+  afterEach(async () => {
+    db.close();
+    await db.delete();
+  });
+
+  it("échange le crunch à genoux contre la version debout dans la séance poussée déjà installée, une seule fois", async () => {
+    const { horsFpPousseeTemplate, seedCrunchDebout20261229 } = await import("../program/seedHorsFpPoussee20261229");
+    await runSeeds();
+    const fresh = (await db.sessionTemplates.get("libre-hors-fitness-park-poussee"))!;
+    expect(fresh.blocks.find((item) => item.id.endsWith("-crunch"))).toMatchObject({ exerciseId: "crunch-poulie-debout" });
+
+    /* L'iPhone a déjà l'ancienne version (crunch à genoux). */
+    const old = horsFpPousseeTemplate("2026-12-29T08:00:00.000Z", fresh.position);
+    old.blocks = old.blocks.map((item) => (item.id.endsWith("-crunch") && item.kind === "exercise" ? { ...item, exerciseId: "crunch-poulie" } : item));
+    await db.sessionTemplates.put(old);
+    const markers = { ...((await db.settings.get("install"))!.value as Record<string, string>) };
+    delete markers.crunchDebout20261229;
+    await db.settings.put({ key: "install", value: markers });
+
+    await seedCrunchDebout20261229("2026-12-29T09:00:00.000Z");
+    const after = (await db.sessionTemplates.get("libre-hors-fitness-park-poussee"))!;
+    expect(after.blocks.find((item) => item.id.endsWith("-crunch"))).toMatchObject({ exerciseId: "crunch-poulie-debout" });
+    expect(await db.exercises.get("crunch-poulie-debout")).toBeDefined();
+  });
+});

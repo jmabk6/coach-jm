@@ -170,6 +170,8 @@ export interface InstallMarkers {
   horsFitnessPark20261229?: string;
   /** Seed 67 : séance hors Fitness Park « poussée » préparée pour le 29/12/2026. */
   horsFpPoussee20261229?: string;
+  /** Seed 68 : crunch poulie debout dans la séance « poussée » (29/12/2026). */
+  crunchDebout20261229?: string;
   /** Seed 42 : crans réels des équipements (perspectives). */
   loadSteps20261022?: string;
   /** Seed 43 : développé épaules machine, plafond RPE 9. */

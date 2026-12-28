@@ -4,6 +4,7 @@ import { officialExerciseMedia } from "./exerciseMedia";
 const createdAt = "2026-09-14T00:00:00.000Z";
 /* Exercices faits en salle mais saisis sous un autre nom (relevé du 28/12/2026). */
 const added20261228 = "2026-12-28T00:00:00.000Z";
+const added20261229 = "2026-12-29T00:00:00.000Z";
 
 export const exerciseCatalog = [
   // ==========================================================
@@ -1023,6 +1024,26 @@ export const exerciseCatalog = [
     status: "active",
     createdAt,
     updatedAt: createdAt,
+  },
+  {
+    id: "crunch-poulie-debout",
+    name: "Crunch poulie debout",
+    category: "Musculation",
+    zone: "Core",
+    movement: "Isolation",
+    equipment: "Poulie",
+    progressionGroup: "Abdominaux",
+    location: "Salle",
+    mode: "series",
+    measurementType: "load_reps",
+    media: officialExerciseMedia("crunch-poulie-debout"),
+    technique: "Debout dos à la poulie haute, la corde tenue de chaque côté de la tête, pieds à largeur de hanches, genoux légèrement fléchis. Enroule le buste vers l'avant et le bas en rapprochant les côtes du bassin, puis remonte lentement.",
+    description: "Variante debout du crunch à la poulie : flexion du tronc avec résistance réglable, sans se mettre à genoux.",
+    advice: "Les hanches restent immobiles : c'est le buste qui s'enroule, pas les bras qui tirent. Expire en enroulant.",
+    muscles: ["Grand droit de l'abdomen", "Obliques"],
+    status: "active",
+    createdAt: added20261229,
+    updatedAt: added20261229,
   },
   /* Programme 4+2 (12/11/2026) : abdos machine des Muscu B et D. */
   {
