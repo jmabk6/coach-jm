@@ -71,3 +71,29 @@ export async function seedHorsFpTirage20261230(now: string = new Date().toISOStr
     await db.settings.put({ key: "install", value: { ...install, horsFpTirage20261230: now } });
   });
 }
+
+/**
+ * Seed 73 — la séance du 30/12 dans le planning (Muscu C) devient la séance
+ * hors Fitness Park « tirage », comme un « Remplacer par » fait à la main.
+ * Seulement si elle est encore à venir, sur Muscu C, jamais commencée. Une fois.
+ */
+export const PLANNED_20261230_ID = "weekly-2026-12-30";
+
+export async function seedPlanningTirage20261230(now: string = new Date().toISOString()): Promise<void> {
+  await db.transaction("rw", db.plannedSessions, db.sessionTemplates, db.settings, async () => {
+    const install = (await db.settings.get("install"))?.value as InstallMarkers | undefined;
+    if (install?.planningTirage20261230 !== undefined) return;
+    const planned = await db.plannedSessions.get(PLANNED_20261230_ID);
+    if (
+      planned &&
+      planned.status === "upcoming" &&
+      planned.sessionTemplateId === "v2-muscu-c" &&
+      planned.workoutId === undefined &&
+      planned.removedAt === undefined &&
+      (await db.sessionTemplates.get(HORS_FP_TIRAGE_ID))
+    ) {
+      await db.plannedSessions.put({ ...planned, sessionTemplateId: HORS_FP_TIRAGE_ID, updatedAt: now });
+    }
+    await db.settings.put({ key: "install", value: { ...install, planningTirage20261230: now } });
+  });
+}

@@ -180,6 +180,10 @@ export interface InstallMarkers {
   crunchMachine20261229?: string;
   /** Seed 72 : séance hors Fitness Park « tirage » du 30/12. */
   horsFpTirage20261230?: string;
+  /** Seed 73 : la séance tirage à la place de Muscu C le 30/12 dans le planning. */
+  planningTirage20261230?: string;
+  /** Seed 74 : séances faites hors Fitness Park affichées comme telles dans le planning. */
+  planningHorsFp20261230?: string;
   /** Seed 42 : crans réels des équipements (perspectives). */
   loadSteps20261022?: string;
   /** Seed 43 : développé épaules machine, plafond RPE 9. */
