@@ -128,3 +128,28 @@ export async function seedRetraitChestPress20261229(now: string = new Date().toI
     await db.settings.put({ key: "install", value: { ...install, retraitChestPress20261229: now } });
   });
 }
+
+/**
+ * Seed 71 — le crunch de la séance du 29/12 a été fait à la machine, pas à la
+ * poulie : la brique passe sur `crunch-machine`, séries inchangées. Seulement
+ * si elle porte encore le crunch poulie debout avec 36, 50, 59 kg. Une fois.
+ */
+const CRUNCH_BLOCK_ID = BLOCK("crunch");
+
+export function crunchToMachine(workout: WorkoutSession): WorkoutSession | undefined {
+  const crunch = exerciseBlock(workout, CRUNCH_BLOCK_ID);
+  const done = crunch?.series ?? [];
+  if (crunch?.exerciseId !== "crunch-poulie-debout" || crunch.originalExerciseId !== undefined || done.map(kgOf).join("/") !== "36/50/59") return undefined;
+  return withBlocks(workout, { [CRUNCH_BLOCK_ID]: { ...crunch, exerciseId: "crunch-machine" } });
+}
+
+export async function seedCrunchMachine20261229(now: string = new Date().toISOString()): Promise<void> {
+  await db.transaction("rw", db.workouts, db.settings, async () => {
+    const install = (await db.settings.get("install"))?.value as InstallMarkers | undefined;
+    if (install?.crunchMachine20261229 !== undefined) return;
+    const original = await db.workouts.get(POUSSEE_20261229_WORKOUT_ID);
+    const workout = original ? crunchToMachine(original) : undefined;
+    if (workout) await db.workouts.put({ ...workout, updatedAt: now });
+    await db.settings.put({ key: "install", value: { ...install, crunchMachine20261229: now } });
+  });
+}

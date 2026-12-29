@@ -42,10 +42,12 @@ describe.skipIf(!realPath)("seed 69 — saisies du 29/12, sur la sauvegarde rée
     expect(block(after.blocks, "chest-press")).toBeUndefined();
     expect(after.blocks.map((item) => item.position)).toEqual(after.blocks.map((_, index) => index));
     expect(after.blocks).toHaveLength(before.blocks.length - 1);
+    /* Seed 71 : le crunch était à la machine, mêmes séries. */
+    expect(block(after.blocks, "crunch")).toMatchObject({ exerciseId: "crunch-machine", series: block(before.blocks, "crunch").series });
     expect(block(after.blocks, "elevations").series!.map((set) => set.load?.kind === "total" ? set.load.kg : undefined)).toEqual([6, 6, 6]);
 
     /* Les autres briques et la séance elle-même ne bougent pas. */
-    const touched = new Set(["pec-deck", "chest-press", "elevations"].map((suffix) => `workout-block-libre-hors-fitness-park-poussee-${suffix}`));
+    const touched = new Set(["pec-deck", "chest-press", "elevations", "crunch"].map((suffix) => `workout-block-libre-hors-fitness-park-poussee-${suffix}`));
     const unpositioned = (blocks: typeof after.blocks) => blocks.filter((item) => !touched.has(item.id)).map((item) => ({ ...item, position: 0 }));
     expect(unpositioned(after.blocks)).toEqual(unpositioned(before.blocks));
     expect({ ...after, blocks: [], updatedAt: "" }).toEqual({ ...before, blocks: [], updatedAt: "" });

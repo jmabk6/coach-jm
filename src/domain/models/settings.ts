@@ -176,6 +176,10 @@ export interface InstallMarkers {
   fixSaisies20261229?: string;
   /** Seed 70 : chest press non fait retiré de la séance du 29/12. */
   retraitChestPress20261229?: string;
+  /** Seed 71 : le crunch du 29/12 était à la machine. */
+  crunchMachine20261229?: string;
+  /** Seed 72 : séance hors Fitness Park « tirage » du 30/12. */
+  horsFpTirage20261230?: string;
   /** Seed 42 : crans réels des équipements (perspectives). */
   loadSteps20261022?: string;
   /** Seed 43 : développé épaules machine, plafond RPE 9. */

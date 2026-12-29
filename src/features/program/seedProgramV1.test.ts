@@ -107,7 +107,7 @@ describe("seeds 5 et 6 sur une base neuve", () => {
 
     const templates = await db.sessionTemplates.orderBy("position").toArray();
     /* Seed 66 (29/12/2026) : le modèle « Muscu hors Fitness Park » s'ajoute à la suite. */
-    expect(templates.map((template) => template.id)).toEqual([...V1_IDS, ...ROUTINE_IDS, "libre-hors-fitness-park", "libre-hors-fitness-park-poussee"]);
+    expect(templates.map((template) => template.id)).toEqual([...V1_IDS, ...ROUTINE_IDS, "libre-hors-fitness-park", "libre-hors-fitness-park-poussee", "libre-hors-fitness-park-tirage"]);
     expect(templates.filter((template) => !template.id.startsWith("libre-hors-fitness-park")).every((template) => template.origin === "program_v1" && template.status === "active")).toBe(true);
     /* Lot K.1 : une base neuve reçoit directement les routines remplies. */
     expect(templates.filter((template) => template.category === "Routine").map((template) => template.blocks.length)).toEqual([5, 5, 5]);
