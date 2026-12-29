@@ -17,7 +17,7 @@ import {
   trackResults,
 } from "../../domain/rules/progressionRules";
 import { getProgressionTracks } from "./trackStore";
-import { workSetsOf } from "../../domain/rules/progressionRules";
+import { isSubstitutedBlock, workSetsOf } from "../../domain/rules/progressionRules";
 import { nextRoutineTarget } from "../../domain/rules/routineProgressionRules";
 import { ROUTINE_RPE_MAX, ROUTINE_V4_BLOCKS } from "../program/programRoutinesV4";
 import { routineProgressionOf, ROUTINE_V5_BLOCKS } from "../program/programV5";
@@ -77,7 +77,7 @@ export function routineDayTarget(sourceBlockId: Id, date: string, context: DayTa
     .sort((a, b) => a.date.localeCompare(b.date) || (a.startedAt ?? "").localeCompare(b.startedAt ?? ""))
     .flatMap((workout) =>
       workout.blocks.flatMap((block) => {
-        if (block.kind !== "exercise" || block.status !== "performed" || !block.sourceBlockId) return [];
+        if (block.kind !== "exercise" || block.status !== "performed" || !block.sourceBlockId || isSubstitutedBlock(block)) return [];
         const source = ROUTINE_BLOCKS.get(block.sourceBlockId);
         return source && source.exerciseId === spec.exerciseId ? [{ workout, block, source }] : [];
       }),
@@ -162,7 +162,7 @@ export function withDayTargets(workout: WorkoutSession, context: DayTargetContex
   if (isOutsideGym(workout)) return workout;
   let changed = false;
   const blocks = workout.blocks.map((block) => {
-    if (block.kind !== "exercise" || block.dayTarget || !block.sourceBlockId || !notStarted(block)) return block;
+    if (block.kind !== "exercise" || block.dayTarget || !block.sourceBlockId || isSubstitutedBlock(block) || !notStarted(block)) return block;
     const target = dayTargetFor(block, workout.date, context, now);
     if (!target) return block;
     changed = true;

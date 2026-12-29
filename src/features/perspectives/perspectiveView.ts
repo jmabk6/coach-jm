@@ -11,6 +11,8 @@ import {
   sessionMeanLevel,
   simulateDurationPlan,
   simulateLoadPlan,
+  dayTargetOf,
+  isSubstitutedBlock,
   trackResults,
   weeklyLevels,
   weekStatus,
@@ -108,7 +110,7 @@ function presentedTargets(workouts: ReadonlyArray<WorkoutSession>, sourceIds: Re
   const byWeek = new Map<string, DayTarget>();
   for (const workout of [...workouts].sort((a, b) => a.date.localeCompare(b.date))) {
     for (const block of workout.blocks) {
-      if (block.kind === "exercise" && block.sourceBlockId && wanted.has(block.sourceBlockId) && block.dayTarget) byWeek.set(mondayOf(workout.date), block.dayTarget);
+      if (block.kind === "exercise" && block.sourceBlockId && wanted.has(block.sourceBlockId) && dayTargetOf(block)) byWeek.set(mondayOf(workout.date), block.dayTarget!);
     }
   }
   return byWeek;
@@ -260,7 +262,7 @@ function lastDone(plan: ReadonlyArray<PlanWeek>): SetTarget[] {
 function ongoingSets(workouts: ReadonlyArray<WorkoutSession>, sourceIds: ReadonlyArray<Id>, week: string): PerformedSet[] {
   const wanted = new Set(sourceIds);
   const current = workouts.find((workout) => workout.status === "in_progress" && mondayOf(workout.date) === week);
-  const block = current?.blocks.find((item) => item.kind === "exercise" && item.sourceBlockId !== undefined && wanted.has(item.sourceBlockId));
+  const block = current?.blocks.find((item) => item.kind === "exercise" && item.sourceBlockId !== undefined && wanted.has(item.sourceBlockId) && !isSubstitutedBlock(item));
   return block?.kind === "exercise" ? workSetsOf(block) : [];
 }
 

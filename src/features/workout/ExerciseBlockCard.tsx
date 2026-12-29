@@ -56,6 +56,7 @@ import {
   formatSeriesLine,
   formatSimpleMeasurement,
 } from "./workoutRecap";
+import { dayTargetOf } from "../../domain/rules/progressionRules";
 
 interface ExerciseBlockCardProps {
   block: PerformedExerciseBlock;
@@ -175,7 +176,7 @@ export function ExerciseBlockCard({
   /* Lot M.2 : un exercice à venir annonce sa charge conseillée, chiffrée ;
      la traction du pari, celle du moteur V6. */
   /* Perspectives (P2, 22/10/2026) : objectif du jour figé, et retour une fois toutes ses séries notées. */
-  const target = bet ? undefined : block.dayTarget;
+  const target = bet ? undefined : dayTargetOf(block);
   const targetSummary =
     target && target.kind !== "suspended" && target.kind !== "insufficient" ? formatTargetLines(target, exercise?.equipment === "Haltères", exercise?.measurementType === "reps_per_side" || exercise?.measurementType === "duration_per_side").join(" · ") : undefined;
   const doneSets = target ? workSetsOf(block) : [];
@@ -751,7 +752,7 @@ function SeriesRow({
     /* Pari traction : la série prévue (aide, répétitions) l'emporte. */
     const proposed = plannedSet
       ? { ...proposeSeriesValues(block, lastTime?.series), load: { kind: "total" as const, kg: plannedSet.assistKg }, reps: plannedSet.reps }
-      : withDayTarget(proposeSeriesValues(block, lastTime?.series), block.dayTarget, index);
+      : withDayTarget(proposeSeriesValues(block, lastTime?.series), dayTargetOf(block), index);
     /* Pari traction (L1) : si la proposition change (repli, série précédente corrigée), le formulaire repart
        de la nouvelle proposition — nouvelle clé de formulaire et de brouillon, l'ancien brouillon est ignoré. */
     const plannedKey = plannedSet ? `${plannedSet.role}-${plannedSet.assistKg}-${plannedSet.reps}` : "";
@@ -810,7 +811,7 @@ function SeriesRow({
   }
 
   /* Objectif du jour figé (P3) : la série à venir montre déjà sa charge et ses répétitions. */
-  const goal = plannedSet ? undefined : dayTargetCells(block.dayTarget, index);
+  const goal = plannedSet ? undefined : dayTargetCells(dayTargetOf(block), index);
   return (
     <li className="wseries__row wseries__row--upcoming">
       <span className="wseries__bullet">{index + 1}</span>

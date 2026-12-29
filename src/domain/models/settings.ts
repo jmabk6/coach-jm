@@ -172,6 +172,8 @@ export interface InstallMarkers {
   horsFpPoussee20261229?: string;
   /** Seed 68 : crunch poulie debout dans la séance « poussée » (29/12/2026). */
   crunchDebout20261229?: string;
+  /** Seed 69 : saisies de la séance « poussée » du 29/12 (pec deck, série vide). */
+  fixSaisies20261229?: string;
   /** Seed 42 : crans réels des équipements (perspectives). */
   loadSteps20261022?: string;
   /** Seed 43 : développé épaules machine, plafond RPE 9. */

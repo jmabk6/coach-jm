@@ -8,6 +8,7 @@ import type {
 } from "../../domain";
 import { isCardioStepComparable } from "../../domain/rules/workoutRules";
 import { countsForProgression } from "../../domain/rules/workoutKindRules";
+import { isSubstitutedBlock } from "../../domain/rules/progressionRules";
 
 export interface LastPerformance {
   workoutId: Id;
@@ -87,7 +88,7 @@ export function findLastOwnBlockPerformances(
     if (workout.sessionTemplateId !== sessionTemplateId) continue;
 
     for (const block of workout.blocks) {
-      if (block.kind !== "exercise" || block.ownReference !== true || block.sourceBlockId === undefined) continue;
+      if (block.kind !== "exercise" || block.ownReference !== true || block.sourceBlockId === undefined || isSubstitutedBlock(block)) continue;
       if (byBlock.has(block.sourceBlockId)) continue;
 
       const series = (block.series ?? []).filter((item) => item.status === "completed");

@@ -145,6 +145,20 @@ export function workSetsOf(block: PerformedExerciseBlock): PerformedSet[] {
  * ancienne à la plus récente : briques réalisées dont la brique du modèle
  * est dans `sourceBlockIds`, à partir de la dernière référence.
  */
+/**
+ * Brique dont l'exercice a été remplacé en séance (29/12/2026) : ses séries
+ * sont celles du remplaçant. Elles ne comptent jamais pour la piste, l'objectif
+ * du jour ni la référence de l'exercice prévu.
+ */
+export function isSubstitutedBlock(block: Pick<PerformedExerciseBlock, "exerciseId" | "originalExerciseId">): boolean {
+  return block.originalExerciseId !== undefined && block.originalExerciseId !== block.exerciseId;
+}
+
+/** L'objectif du jour de la brique, s'il vaut pour l'exercice réellement fait. */
+export function dayTargetOf(block: Pick<PerformedExerciseBlock, "exerciseId" | "originalExerciseId" | "dayTarget">): DayTarget | undefined {
+  return isSubstitutedBlock(block) ? undefined : block.dayTarget;
+}
+
 export function trackResults(
   workouts: ReadonlyArray<WorkoutSession>,
   sourceBlockIds: ReadonlyArray<Id>,
@@ -156,7 +170,7 @@ export function trackResults(
     .filter((workout) => workout.status === "completed" && countsForProgression(workout) && (from === undefined || workout.date >= from))
     .flatMap((workout) =>
       workout.blocks.flatMap((block): SessionResult[] => {
-        if (block.kind !== "exercise" || block.status !== "performed" || !block.sourceBlockId || !wanted.has(block.sourceBlockId)) return [];
+        if (block.kind !== "exercise" || block.status !== "performed" || !block.sourceBlockId || !wanted.has(block.sourceBlockId) || isSubstitutedBlock(block)) return [];
         const sets = workSetsOf(block);
         return sets.length > 0 ? [{ workoutId: workout.id, date: workout.date, sets }] : [];
       }),
