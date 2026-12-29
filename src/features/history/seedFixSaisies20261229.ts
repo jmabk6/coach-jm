@@ -97,3 +97,34 @@ export async function seedFixSaisies20261229(now: string = new Date().toISOStrin
     await db.settings.put({ key: "install", value: { ...install, fixSaisies20261229: now } });
   });
 }
+
+/**
+ * Seed 70 — à la demande de l'utilisateur, le chest press resté « non fait »
+ * (après le seed 69) est retiré de la séance du 29/12 ; les briques suivantes
+ * se renumérotent. Seulement s'il ne porte aucune série validée. Une fois.
+ */
+export function removeEmptyChestPress(workout: WorkoutSession): WorkoutSession | undefined {
+  const chest = exerciseBlock(workout, CHEST_PRESS_BLOCK_ID);
+  if (
+    chest?.exerciseId !== "chest-press" ||
+    chest.status !== "not_performed" ||
+    (chest.series ?? []).some((set) => set.status === "completed" || set.load !== undefined || set.reps !== undefined)
+  ) {
+    return undefined;
+  }
+  return {
+    ...workout,
+    blocks: workout.blocks.filter((block) => block.id !== CHEST_PRESS_BLOCK_ID).map((block, position) => ({ ...block, position })),
+  };
+}
+
+export async function seedRetraitChestPress20261229(now: string = new Date().toISOString()): Promise<void> {
+  await db.transaction("rw", db.workouts, db.settings, async () => {
+    const install = (await db.settings.get("install"))?.value as InstallMarkers | undefined;
+    if (install?.retraitChestPress20261229 !== undefined) return;
+    const original = await db.workouts.get(POUSSEE_20261229_WORKOUT_ID);
+    const workout = original ? removeEmptyChestPress(original) : undefined;
+    if (workout) await db.workouts.put({ ...workout, updatedAt: now });
+    await db.settings.put({ key: "install", value: { ...install, retraitChestPress20261229: now } });
+  });
+}

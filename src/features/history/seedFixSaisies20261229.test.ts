@@ -38,14 +38,16 @@ describe.skipIf(!realPath)("seed 69 — saisies du 29/12, sur la sauvegarde rée
       ["completed", 36, 12],
       ["completed", 41, 12],
     ]);
-    const chest = block(after.blocks, "chest-press");
-    expect(chest.status).toBe("not_performed");
-    expect(chest.series!.every((set) => set.status === "not_performed" && set.load === undefined)).toBe(true);
+    /* Seed 70 : le chest press non fait a disparu, les briques sont renumérotées. */
+    expect(block(after.blocks, "chest-press")).toBeUndefined();
+    expect(after.blocks.map((item) => item.position)).toEqual(after.blocks.map((_, index) => index));
+    expect(after.blocks).toHaveLength(before.blocks.length - 1);
     expect(block(after.blocks, "elevations").series!.map((set) => set.load?.kind === "total" ? set.load.kg : undefined)).toEqual([6, 6, 6]);
 
     /* Les autres briques et la séance elle-même ne bougent pas. */
     const touched = new Set(["pec-deck", "chest-press", "elevations"].map((suffix) => `workout-block-libre-hors-fitness-park-poussee-${suffix}`));
-    expect(after.blocks.filter((item) => !touched.has(item.id))).toEqual(before.blocks.filter((item) => !touched.has(item.id)));
+    const unpositioned = (blocks: typeof after.blocks) => blocks.filter((item) => !touched.has(item.id)).map((item) => ({ ...item, position: 0 }));
+    expect(unpositioned(after.blocks)).toEqual(unpositioned(before.blocks));
     expect({ ...after, blocks: [], updatedAt: "" }).toEqual({ ...before, blocks: [], updatedAt: "" });
     expect(after.kind).toBe("outside_gym");
 

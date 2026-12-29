@@ -23,6 +23,7 @@ import type {
   SimpleMeasurementValues,
   StepValues,
 } from "./engine/workoutEngine";
+import { canRemoveSeries } from "./engine/workoutEngine";
 import {
   hasCompletedEntries,
   isOpenEndedBlock,
@@ -106,6 +107,8 @@ interface ExerciseBlockCardProps {
   onEndSeries?: (seriesId: Id) => void;
   onEditSeries: (seriesId: Id, values: SeriesValues) => void;
   onAddSeries: () => void;
+  /** Retirer une série pas encore faite (29/12/2026). */
+  onRemoveSeries?: (seriesId: Id) => void;
   onFinishBlock: () => void;
   onValidateStep: (stepId: Id, values: StepValues) => void;
   onUpdateStep: (stepId: Id, settings: CardioStepSettings) => void;
@@ -147,6 +150,7 @@ export function ExerciseBlockCard({
   onEndSeries,
   onEditSeries,
   onAddSeries,
+  onRemoveSeries,
   onFinishBlock,
   onValidateStep,
   onUpdateStep,
@@ -336,6 +340,7 @@ export function ExerciseBlockCard({
                   onCancelEdit={() => setEditingId(undefined)}
                   onValidate={(values) => onValidateSeries(series.id, values)}
                   onEnd={onEndSeries ? () => onEndSeries(series.id) : undefined}
+                  onRemove={onRemoveSeries && canRemoveSeries(block, series.id) ? () => onRemoveSeries(series.id) : undefined}
                   draftKey={workoutId ? seriesDraftKey(workoutId, series.id) : undefined}
                   onSaveEdit={(values) => {
                     setEditingId(undefined);
@@ -634,6 +639,7 @@ interface SeriesRowProps {
   onValidate: (values: SeriesValues) => void;
   /** « Série terminée · Démarrer le repos » ; absent : saisie directe comme avant. */
   onEnd?: (() => void) | undefined;
+  onRemove?: (() => void) | undefined;
   draftKey?: string | undefined;
   onSaveEdit: (values: SeriesValues) => void;
 }
@@ -675,6 +681,7 @@ function SeriesRow({
   onCancelEdit,
   onValidate,
   onEnd,
+  onRemove,
   draftKey,
   onSaveEdit,
 }: SeriesRowProps) {
@@ -806,6 +813,11 @@ function SeriesRow({
             />
           </div>
         )}
+        {onRemove && series.endedAt === undefined && (
+          <button type="button" className="wseries__remove wseries__remove--wide" onClick={onRemove} disabled={busy}>
+            Retirer la série {index + 1}
+          </button>
+        )}
       </li>
     );
   }
@@ -831,9 +843,15 @@ function SeriesRow({
           </>
         )}
       </span>
-      <span className="wseries__state">
-        {series.status === "not_performed" ? "Non réalisée" : "À venir"}
-      </span>
+      {onRemove ? (
+        <button type="button" className="wseries__remove" onClick={onRemove} disabled={busy} aria-label={`Retirer la série ${index + 1}`}>
+          Retirer
+        </button>
+      ) : (
+        <span className="wseries__state">
+          {series.status === "not_performed" ? "Non réalisée" : "À venir"}
+        </span>
+      )}
     </li>
   );
 }

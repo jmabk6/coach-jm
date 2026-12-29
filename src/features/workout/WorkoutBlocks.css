@@ -308,6 +308,22 @@
   grid-column: 1 / -1;
 }
 
+/* Retirer une série pas encore faite (29/12/2026). */
+.wseries__remove {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-soft);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.wseries__remove.wseries__remove--wide {
+  grid-column: 1 / -1;
+  justify-self: center;
+  padding: 4px 8px;
+}
+
 /* Formulaire de série : réglages, puis effort, puis note au tap */
 
 .series-form {

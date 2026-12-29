@@ -27,6 +27,7 @@ import {
   activateBlock,
   addExerciseBlocks,
   addSeries,
+  removeSeries,
   addRound,
   addStep,
   adjustRest,
@@ -733,6 +734,7 @@ export function WorkoutScreen() {
                   void run((current, at) => editSeries(current, block.id, seriesId, values, at))
                 }
                 onAddSeries={() => void run((current, at) => addSeries(current, block.id, at))}
+                onRemoveSeries={(seriesId) => void run((current, at) => removeSeries(current, block.id, seriesId, at))}
                 onFinishBlock={() => void run((current, at) => finishBlock(current, block.id, at))}
                 onValidateStep={(stepId, values) =>
                   void run((current, at) => validateStep(current, block.id, stepId, values, at))

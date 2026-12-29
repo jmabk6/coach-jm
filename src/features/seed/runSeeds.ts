@@ -34,7 +34,7 @@ import { seedTestJambesV2 } from "../tests/seedTestJambesV2";
 import { seedFixExercices20261228 } from "../history/seedFixExercices20261228";
 import { seedFixSaisies20261228 } from "../history/seedFixSaisies20261228";
 import { seedHorsFitnessPark20261229 } from "../history/seedHorsFitnessPark20261229";
-import { seedFixSaisies20261229 } from "../history/seedFixSaisies20261229";
+import { seedFixSaisies20261229, seedRetraitChestPress20261229 } from "../history/seedFixSaisies20261229";
 import { seedCrunchDebout20261229, seedHorsFpPoussee20261229 } from "../program/seedHorsFpPoussee20261229";
 import { seedTractionTestV420261025 } from "../tests/seedTractionTestV4";
 import { seedAddNegatives20261029 } from "../history/seedAddNegatives20261029";
@@ -197,6 +197,7 @@ export const SEEDS: SeedStep[] = [
   { name: "horsFpPoussee20261229", dependsOn: ["horsFitnessPark20261229", "exerciseCatalog"], run: () => seedHorsFpPoussee20261229() },
   { name: "crunchDebout20261229", dependsOn: ["horsFpPoussee20261229", "exerciseCatalog"], run: () => seedCrunchDebout20261229() },
   { name: "fixSaisies20261229", run: () => seedFixSaisies20261229() },
+  { name: "retraitChestPress20261229", dependsOn: ["fixSaisies20261229"], run: () => seedRetraitChestPress20261229() },
 ];
 
 /**

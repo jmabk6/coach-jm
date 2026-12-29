@@ -102,7 +102,7 @@ describe("repos depuis la fin de série, à l'écran", () => {
     /* Le chrono : juste sous la série en saisie, juste au-dessus de la série 2. */
     const slot = restSlot();
     expect(slot.previousElementSibling?.contains(save)).toBe(true);
-    expect(slot.nextElementSibling?.textContent).toMatch(/À venir/);
+    expect(slot.nextElementSibling?.textContent).toMatch(/Retirer/);  /* La série 2 est à venir : elle se retire (29/12/2026). */
     /* Deux commandes seulement : −30 s et +30 s ; ni « Passer » ni « Démarrer la série suivante ». */
     expect(within(slot).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["Réduire le repos de 30 secondes", "Prolonger le repos de 30 secondes"]);
     expect(screen.queryByText("Démarrer la série suivante")).toBeNull();
@@ -182,4 +182,17 @@ describe("repos depuis la fin de série, à l'écran", () => {
     expect(restSlot().parentElement?.querySelector(".wseries__row:not(.wseries__head)")).toBe(restSlot().nextElementSibling);
     expect((await stored()).activeRest).toMatchObject({ afterBlockId: "a", afterEntryId: "a-s1" });
   }, 20000);
+});
+
+describe("Retirer une série pas encore faite, à l'écran (29/12/2026)", () => {
+  it("la série 3 à venir se retire d'un geste ; il reste 2 séries", async () => {
+    await seedWorkout(3);
+    renderLive();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Retirer la série 3" }, { timeout: 5000 }));
+    await waitFor(async () => expect((await stored()).blocks[0]!.kind === "exercise" && (await stored()).blocks.find((item) => item.id === "a")).toMatchObject({ series: [{ id: "a-s1" }, { id: "a-s2" }] }), { timeout: 5000 });
+    expect(screen.queryByRole("button", { name: "Retirer la série 3" })).toBeNull();
+    /* La série en cours se retire aussi, tant qu'elle n'est pas terminée. */
+    expect(screen.getByRole("button", { name: "Retirer la série 1" })).toBeTruthy();
+  }, 20_000);
 });

@@ -25,6 +25,7 @@ import {
   substituteGroupChild,
   pauseWorkout,
   recordPresence,
+  removeSeries,
   resumeWorkout,
   skipBlock,
   skipRest,
@@ -1209,5 +1210,35 @@ describe("ajout d'exercices", () => {
       "squat", "a", "crunch", "tapis",
     ]);
     expect(calculateExecutionProgress(w.blocks)).toEqual({ completed: 1, total: 4 });
+  });
+});
+
+describe("Retirer une série pas encore faite (29/12/2026)", () => {
+  it("retire une série à venir et renumérote les suivantes", () => {
+    let w = activateBlock(workout([squatBlock()]), "squat-block", T0);
+    w = removeSeries(w, "squat-block", "s2", at(1));
+    expect(exerciseOf(w, "squat-block").series?.map((item) => [item.id, item.position])).toEqual([
+      ["s1", 0],
+      ["s3", 1],
+    ]);
+    expect(exerciseOf(w, "squat-block").status).toBe("not_performed");
+  });
+
+  it("retirer la dernière série restante termine l'exercice et passe au suivant", () => {
+    let w = activateBlock(workout([squatBlock(0), { ...squatBlock(1), id: "next-block", series: [{ id: "n1", position: 0, status: "upcoming" }] }]), "squat-block", T0);
+    w = validateSeries(w, "squat-block", "s1", { load: kg(40), reps: 10 }, at(1), newId);
+    w = validateSeries(w, "squat-block", "s2", { load: kg(40), reps: 10 }, at(3), newId);
+    w = removeSeries(w, "squat-block", "s3", at(4));
+    expect(exerciseOf(w, "squat-block").status).toBe("performed");
+    expect(exerciseOf(w, "squat-block").series).toHaveLength(2);
+    expect(w.currentBlockId).toBe("next-block");
+  });
+
+  it("une série validée ou la seule série d'un exercice ne se retire pas", () => {
+    let w = activateBlock(workout([squatBlock()]), "squat-block", T0);
+    w = validateSeries(w, "squat-block", "s1", { load: kg(40), reps: 10 }, at(1), newId);
+    expect(() => removeSeries(w, "squat-block", "s1", at(2))).toThrow();
+    const single = activateBlock(workout([{ ...squatBlock(), series: [{ id: "s1", position: 0, status: "upcoming" }] }]), "squat-block", T0);
+    expect(() => removeSeries(single, "squat-block", "s1", at(2))).toThrow();
   });
 });

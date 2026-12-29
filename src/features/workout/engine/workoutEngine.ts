@@ -734,6 +734,47 @@ export function addSeries(
   return touch(next, now);
 }
 
+/**
+ * `Retirer` une série pas encore faite (29/12/2026) : elle disparaît, les
+ * suivantes se renumérotent. Si tout ce qui reste est validé, l'exercice se
+ * termine comme après la dernière série. Une série validée ou déjà terminée
+ * ne se retire pas, ni la seule série d'un exercice où rien n'est fait
+ * (sauter l'exercice).
+ */
+export function canRemoveSeries(block: Pick<PerformedExerciseBlock, "series" | "status">, seriesId: Id): boolean {
+  const series = block.series ?? [];
+  const target = series.find((item) => item.id === seriesId);
+  if (!target || block.status === "skipped" || target.status === "completed" || target.endedAt !== undefined) return false;
+  return series.some((item) => item.id !== seriesId);
+}
+
+export function removeSeries(workout: WorkoutSession, blockId: Id, seriesId: Id, now: string): WorkoutSession {
+  assertInProgress(workout);
+
+  const block = findExerciseBlock(workout, blockId);
+
+  if (!canRemoveSeries(block, seriesId)) {
+    throw new Error("Cette série ne se retire pas");
+  }
+
+  const wasCurrent = workout.currentBlockId === blockId;
+  let next = withExerciseBlock(workout, blockId, (item) => ({
+    ...item,
+    series: (item.series ?? []).filter((entry) => entry.id !== seriesId).map((entry, position) => ({ ...entry, position })),
+  }));
+
+  if (wasCurrent) {
+    if (next.currentEntryId === seriesId) delete next.currentEntryId;
+    next = afterEntryValidated(next, blockId, now);
+  } else {
+    next = withExerciseBlock(next, blockId, (item) =>
+      item.status === "not_performed" && hasCompletedEntries(item) && allEntriesCompleted(item) && !isOpenEndedBlock(item) ? { ...item, status: "performed" } : item,
+    );
+  }
+
+  return touch(next, now);
+}
+
 /* -------------------------------------------------------------------------- */
 /* Paliers                                                                    */
 /* -------------------------------------------------------------------------- */
