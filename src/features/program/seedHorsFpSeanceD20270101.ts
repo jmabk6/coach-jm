@@ -5,14 +5,12 @@ import { HORS_FITNESS_PARK_TEMPLATE_ID } from "../../domain/rules/workoutKindRul
 /**
  * Seed 75 — séance hors Fitness Park « D » préparée pour le 01/01/2027
  * (avec le copain, autre salle), et placée directement dans le planning du
- * jour : la Muscu D déplacée du 31/12 au 01/01 devient cette séance ; s'il
- * n'y avait aucune séance ce jour-là, elle est ajoutée. Même principe que les séances
+ * jour : la Muscu D déplacée du 31/12 au 01/01 devient cette séance. Même principe que les séances
  * « poussée » et « tirage » : lancée, elle démarre remplie, en `outside_gym`.
  * Une seule fois (marqueur `install.horsFpSeanceD20270101`).
  */
 
 export const HORS_FP_SEANCE_D_ID = `${HORS_FITNESS_PARK_TEMPLATE_ID}-seance-d`;
-export const PLANNED_20270101_ID = "manual-2027-01-01-hors-fp-seance-d";
 export const MOVED_MUSCU_D_ID = "weekly-2026-12-31";
 
 const reps = (sets: number, min: number, max: number, rest: number, rpe?: { min: number; max: number }): ExerciseInstructions => ({
@@ -79,16 +77,6 @@ export async function seedHorsFpSeanceD20270101(now: string = new Date().toISOSt
     const muscuD = sameDay.find((item) => item.id === MOVED_MUSCU_D_ID && item.status === "upcoming" && item.sessionTemplateId === "v2-muscu-d" && item.workoutId === undefined);
     if (muscuD) {
       await db.plannedSessions.put({ ...muscuD, sessionTemplateId: HORS_FP_SEANCE_D_ID, updatedAt: now });
-    } else if (sameDay.length === 0 && !(await db.plannedSessions.get(PLANNED_20270101_ID))) {
-      await db.plannedSessions.put({
-        id: PLANNED_20270101_ID,
-        date: "2027-01-01",
-        sessionTemplateId: HORS_FP_SEANCE_D_ID,
-        status: "upcoming",
-        source: "manual",
-        createdAt: now,
-        updatedAt: now,
-      });
     }
     await db.settings.put({ key: "install", value: { ...install, horsFpSeanceD20270101: now } });
   });
