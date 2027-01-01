@@ -184,6 +184,8 @@ export interface InstallMarkers {
   planningTirage20261230?: string;
   /** Seed 74 : séances faites hors Fitness Park affichées comme telles dans le planning. */
   planningHorsFp20261230?: string;
+  /** Seed 75 : séance hors Fitness Park « D » du 01/01/2027, mise dans le planning. */
+  horsFpSeanceD20270101?: string;
   /** Seed 42 : crans réels des équipements (perspectives). */
   loadSteps20261022?: string;
   /** Seed 43 : développé épaules machine, plafond RPE 9. */

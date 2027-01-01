@@ -143,6 +143,19 @@ describe("séance hors Fitness Park préparée du 29/12 (seed 67)", () => {
     expect(started.blocks.map((item) => (item.kind === "exercise" ? item.exerciseId : item.kind))).toEqual(["tapis", "traction-assistee", "tirage-vertical", "rowing-poulie-basse", "curl-marteau-halteres", "extension-triceps-poulie", "pallof-press"]);
     expect(started.blocks.some((item) => item.kind === "exercise" && item.frameVersionId !== undefined)).toBe(false);
   });
+
+  it("la séance D du 01/01 est dans le planning du jour et démarre remplie de ses 9 exercices, hors Fitness Park", async () => {
+    const template = (await db.sessionTemplates.get("libre-hors-fitness-park-seance-d"))!;
+    expect(template).toMatchObject({ name: "Muscu hors Fitness Park — séance D", category: "Musculation", status: "active" });
+    for (const item of template.blocks) {
+      if (item.kind === "exercise") expect(await db.exercises.get(item.exerciseId), item.exerciseId).toBeDefined();
+    }
+    expect(await db.plannedSessions.get("manual-2027-01-01-hors-fp-seance-d")).toMatchObject({ date: "2027-01-01", status: "upcoming", source: "manual", sessionTemplateId: template.id });
+    const started = await startWorkout("manual-2027-01-01-hors-fp-seance-d", "2027-01-01T10:00:00.000Z");
+    expect(started.kind).toBe("outside_gym");
+    expect(started.blocks.map((item) => (item.kind === "exercise" ? item.exerciseId : item.kind))).toEqual(["tapis", "pallof-press", "elevations-laterales-halteres", "pec-deck", "developpe-epaules-machine", "oiseau-pec-deck", "extension-triceps-dessus-tete", "developpe-incline-halteres", "crunch-machine"]);
+    expect(started.blocks.some((item) => item.kind === "exercise" && item.frameVersionId !== undefined)).toBe(false);
+  });
 });
 
 describe("crunch poulie debout (seed 68)", () => {

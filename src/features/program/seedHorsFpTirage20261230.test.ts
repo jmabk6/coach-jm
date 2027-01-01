@@ -8,6 +8,7 @@ import { resetAndRestore } from "../backup/resetAndRestore";
 import { parseBackup } from "../backup/restoreBackup";
 import { resumeSeedsForTests, runSeeds } from "../seed/runSeeds";
 import { HORS_FP_TIRAGE_ID, PLANNED_20261230_ID } from "./seedHorsFpTirage20261230";
+import { HORS_FP_SEANCE_D_ID, PLANNED_20270101_ID } from "./seedHorsFpSeanceD20270101";
 
 const REAL = "C:/Users/JMA/Downloads/coach-jm-sauvegarde-2026-12-29-1926.json";
 const realPath = existsSync(REAL) ? REAL : process.env.COACH_JM_BACKUP_20261229;
@@ -33,7 +34,10 @@ describe.skipIf(!realPath)("seeds 73 et 74 — planning du 30/12 et des vacances
     expect(await db.plannedSessions.get("weekly-2026-12-29")).toMatchObject({ sessionTemplateId: "libre-hors-fitness-park-poussee" });
     /* Les séances réalisées gardent leur modèle de départ. */
     expect((await db.workouts.get("workout-weekly-2026-12-23"))?.sessionTemplateId).toBe("v2-muscu-c");
-    const untouched = new Set([PLANNED_20261230_ID, ...VACANCES]);
+    /* Seed 75 : la séance D du 01/01 ajoutée au planning (aucune séance ce jour-là). */
+    expect(before.filter((item) => item.date === "2027-01-01")).toEqual([]);
+    expect(await db.plannedSessions.get(PLANNED_20270101_ID)).toMatchObject({ date: "2027-01-01", status: "upcoming", sessionTemplateId: HORS_FP_SEANCE_D_ID });
+    const untouched = new Set([PLANNED_20261230_ID, PLANNED_20270101_ID, ...VACANCES]);
     const others = (list: typeof after) => list.filter((item) => !untouched.has(item.id) && item.date <= "2027-01-31").sort((a, b) => a.id.localeCompare(b.id));
     expect(others(after)).toEqual(others(before));
   });
